@@ -1,6 +1,6 @@
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(16);
+select plan(17);
 
 insert into auth.users (id, email) values
   ('55555555-5555-5555-5555-555555555555', 'r@test.local'),
@@ -32,6 +32,8 @@ select isnt(public.research_complete_job((select job_id from j), '{"ok":true}', 
   null, 'job completes with a report');
 select is((select status from public.ai_jobs where id = (select job_id from j)), 'completed', 'job completed');
 select is((select count(*)::int from public.product_ideas where project_id = (select project_id from j)), 2, 'ideas saved');
+select is((select array_agg(title order by position) from public.product_ideas where project_id = (select project_id from j)),
+          array['Animal Activity Book','Dino Mazes'], 'ideas keep report order');
 select is(public.research_complete_job((select job_id from j), '{}', 1, 'v', 'm', '[]'),
           (select result_ref from public.ai_jobs where id = (select job_id from j)), 'complete is idempotent');
 

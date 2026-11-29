@@ -9,7 +9,7 @@ import {
   CREDIT_COST, PROMPT_VERSION, ReportAi, ResearchInput, normalizeReport, scoreFromCriteria, type StoredReport,
 } from '../_shared/research/report.ts'
 import { collectEvidence } from '../_shared/research/dataSources.ts'
-import { buildUserPromptV1, SYSTEM_PROMPT_V1 } from '../_shared/research/prompt.v1.ts'
+import { buildUserPromptV2, SYSTEM_PROMPT_V2 } from '../_shared/research/prompt.v2.ts'
 import { trademarkWarnings } from '../_shared/research/trademarks.ts'
 import { fakeResearchReport } from '../_shared/research/fixture.ts'
 
@@ -122,8 +122,8 @@ async function runJob(args: {
 
     const evidence = await collectEvidence(input)
     const result = await ai.generate(task, {
-      system: SYSTEM_PROMPT_V1,
-      user: buildUserPromptV1(input, evidence, input.depth),
+      system: SYSTEM_PROMPT_V2,
+      user: buildUserPromptV2(input, evidence, input.depth),
       schema: ReportAi,
     })
     await logUsage({ model: result.model, ...result.usage, costUsd: result.costUsd }, result.latencyMs)

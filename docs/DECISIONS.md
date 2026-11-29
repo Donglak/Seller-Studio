@@ -47,7 +47,23 @@ Quy ước: thêm quyết định mới ở cuối, không sửa quyết định
 |---|---|---|---|---|---|
 | 2026-11-30 | Research Lite ("homeschool nature journal", không dán dữ liệu) | claude-haiku-5-5 | 2,844 / 2,360 | $0.0015 | 16.5 s |
 
-Nhận xét: 1 credit Lite ≈ $0.0015 chi phí AI → gói Research (60 credit, $9.99) tốn tối đa ≈ $0.09 AI/tháng nếu chỉ dùng Lite. Chưa đo Deep (Sonnet 5.5). Chất lượng: không bịa số liệu, nhãn provenance đúng (không có dữ liệu → không có "verified"), ý tưởng cụ thể, có cảnh báo bản quyền.
+| 2026-11-30 | Research Deep (cùng keyword) | claude-sonnet-5-5 | 2,863 / 5,589 | $0.0616 | 45 s (47 s end-to-end) |
+| 2026-11-30 | Research Lite, prompt **v2** ("wedding seating chart template") | claude-haiku-5-5 | 3,092 / 4,035 | $0.0023 | 23 s |
+
+Nhận xét:
+- Lite: 1 credit ≈ $0.0015. Deep: 3 credit ≈ $0.062 (≈ $0.02/credit).
+- Trường hợp xấu nhất (user dùng toàn bộ credit cho Deep): Research 60 credit = 20 Deep ≈ $1.23 AI/tháng ≈ **12% doanh thu $9.99**; Founding 150 credit = 50 Deep ≈ $3.08 ≈ 10.6% của $29. Cả hai dưới mục tiêu AI cost/revenue < 15%, nhưng Research sát ngưỡng → theo dõi ở Sprint 7, cân nhắc Deep = 4 credit nếu thực tế vượt.
+- Chất lượng: không bịa số liệu, provenance đúng (không có dữ liệu → không có "verified"), ý tưởng cụ thể, có cảnh báo bản quyền/chính sách. Deep cho 8 ý tưởng, 6 phân khúc, 7 cụm keyword, checklist 9 bước.
+- Lỗi nhỏ ở v1 (Lite): tiêu chí "competition" gắn "unavailable" nhưng vẫn có điểm 40 → sửa ở prompt v2.
+- Lỗi phát hiện khi test UI Sprint 4: phần lớn keyword v1 dài 21–30 ký tự, vượt giới hạn tag Etsy (20) → prompt v2 thêm luật ≤ 20 ký tự, 8–13 keyword/ý tưởng.
+- **Prompt v2 đã kiểm chứng**: chỉ 1/47 keyword > 20 ký tự (21 ký tự); tiêu chí không có dữ liệu = 50 + "unavailable". Lite v2 tốn hơn v1 (~$0.0023, nhiều keyword hơn) — vẫn không đáng kể.
+
+## Sprint 4
+| ID | Quyết định |
+|---|---|
+| D-24 | Nút "Create this product" khi App 02 chưa ra mắt: ghi sự kiện `create_product_clicked` + tham gia waitlist Product Factory, không giả lập chức năng. |
+| D-25 | Tag Etsy: giao diện chỉ copy keyword ≤ 20 ký tự (tối đa 13); keyword dài vẫn hiển thị (viền đứt) để người bán tự rút gọn. |
+| D-26 | Thứ tự ý tưởng lưu bằng cột `product_ideas.position` (trước đây sắp theo `created_at` nên bị đảo sau khi cập nhật). |
 
 ## Việc còn treo
 - Tên thương hiệu thật + domain (D-11).

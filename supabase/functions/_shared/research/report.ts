@@ -2,7 +2,7 @@
 // Only bare `zod` imports here — no Deno or browser APIs.
 import { z } from 'zod'
 
-export const PROMPT_VERSION = 'research.v1'
+export const PROMPT_VERSION = 'research.v2'
 
 export const CREDIT_COST = { lite: 1, deep: 3 } as const
 export type Depth = keyof typeof CREDIT_COST

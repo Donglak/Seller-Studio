@@ -4,6 +4,7 @@ import { FunctionsHttpError } from '@supabase/supabase-js'
 import { supabase } from '@/lib/supabase'
 import { useAuth } from '@/core/auth/AuthProvider'
 import { creditKeys } from '@/core/credits/useCreditBalance'
+import { track } from '@/core/analytics/analytics'
 import type { StoredReport } from '@/modules/research/schema'
 
 export interface StartResearchBody {
@@ -121,6 +122,61 @@ export function useReport(reportId: string | undefined) {
         .single()
       if (error) throw error
       return { ...data, report: data.report_json as unknown as StoredReport }
+    },
+  })
+}
+
+export type IdeaData = StoredReport['product_ideas'][number]
+
+/** Ideas saved for a report (rows carry the id needed to save/unsave). */
+export function useReportIdeas(reportId: string | undefined) {
+  return useQuery({
+    queryKey: ['research', 'ideas', reportId],
+    enabled: !!reportId,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('product_ideas')
+        .select('id, title, is_saved, data, position')
+        .eq('report_id', reportId!)
+        .order('position', { ascending: true, nullsFirst: false })
+        .order('title')
+      if (error) throw error
+      return data.map((r) => ({ ...r, idea: r.data as unknown as IdeaData }))
+    },
+  })
+}
+
+export function useSavedIdeas(limit = 10) {
+  const { user } = useAuth()
+  return useQuery({
+    queryKey: ['research', 'saved-ideas', user?.id],
+    enabled: !!user,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('product_ideas')
+        .select('id, title, keyword, report_id, created_at')
+        .eq('is_saved', true)
+        .order('created_at', { ascending: false })
+        .limit(limit)
+      if (error) throw error
+      return data
+    },
+  })
+}
+
+export function useToggleSaveIdea(reportId: string | undefined) {
+  const qc = useQueryClient()
+  const { user } = useAuth()
+  return useMutation({
+    mutationFn: async ({ id, saved }: { id: string; saved: boolean }) => {
+      const { error } = await supabase.from('product_ideas').update({ is_saved: saved }).eq('id', id)
+      if (error) throw error
+      return saved
+    },
+    onSuccess: (saved, vars) => {
+      void qc.invalidateQueries({ queryKey: ['research', 'ideas', reportId] })
+      void qc.invalidateQueries({ queryKey: ['research', 'saved-ideas', user?.id] })
+      if (saved) void track('idea_saved', { idea_id: vars.id }, user?.id)
     },
   })
 }

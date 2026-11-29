@@ -195,14 +195,14 @@ isOneToOne: false
                   ]
                 },"product_ideas": {
                   Row: {
-                    "created_at": string,"data": NonNullable<Json>,"id": string,"is_saved": boolean,"keyword": string | null,"niche": string | null,"project_id": string,"report_id": string | null,"score": number | null,"title": string
+                    "created_at": string,"data": NonNullable<Json>,"id": string,"is_saved": boolean,"keyword": string | null,"niche": string | null,"position": number | null,"project_id": string,"report_id": string | null,"score": number | null,"title": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"data"?: NonNullable<Json>,"id"?: string,"is_saved"?: boolean,"keyword"?: string | null,"niche"?: string | null,"project_id": string,"report_id"?: string | null,"score"?: number | null,"title": string
+                    "created_at"?: string,"data"?: NonNullable<Json>,"id"?: string,"is_saved"?: boolean,"keyword"?: string | null,"niche"?: string | null,"position"?: number | null,"project_id": string,"report_id"?: string | null,"score"?: number | null,"title": string
                   }
                   Update: {
-                    "created_at"?: string,"data"?: NonNullable<Json>,"id"?: string,"is_saved"?: boolean,"keyword"?: string | null,"niche"?: string | null,"project_id"?: string,"report_id"?: string | null,"score"?: number | null,"title"?: string
+                    "created_at"?: string,"data"?: NonNullable<Json>,"id"?: string,"is_saved"?: boolean,"keyword"?: string | null,"niche"?: string | null,"position"?: number | null,"project_id"?: string,"report_id"?: string | null,"score"?: number | null,"title"?: string
                   }
                   Relationships: [
                     {
