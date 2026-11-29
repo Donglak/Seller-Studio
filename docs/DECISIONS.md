@@ -1,0 +1,48 @@
+# Nhật ký quyết định (Decision Log)
+
+Chốt ngày 2026-11-29 qua phiên phỏng vấn (grilling) dựa trên trao đổi với ChatGPT "Nghiên cứu giải pháp Etsy".
+Quy ước: thêm quyết định mới ở cuối, không sửa quyết định cũ mà ghi "Thay thế D-xx".
+
+## Nền tảng (từ ChatGPT, đã xác nhận)
+- **D-00a** Hệ sinh thái 6 app liên hoàn, mô hình bán **hybrid** (lẻ + combo + All-in-One), thu phí **subscription**, ra mắt **App 01** trước, **một thương hiệu**, MVP tiết kiệm, Claude Code + React + Supabase.
+- **D-00b** Kiến trúc Modular Monolith, 1 repo, 1 domain, 1 tài khoản.
+
+## Vòng 1
+| ID | Quyết định |
+|---|---|
+| D-01 | "Etsy Seller OS" chỉ là codename. Tên công khai không chứa "Etsy" (rủi ro trademark/API terms), cấu hình trong `src/config/brand.ts`. |
+| D-02 | Solo dev + Claude Code, mục tiêu ~60 ngày (8 sprint), chi phí hạ tầng tối thiểu (< ~$50/tháng trước doanh thu). |
+| D-03 | Phạm vi R1.0 gọn; R1.1 gồm PDF export, so sánh ý tưởng, email theo hành vi, upsell rule-based, admin tối thiểu, Google OAuth; affiliate/teams/A-B test để sau. |
+| D-04 | Dữ liệu App 01: AI + dữ liệu người dùng dán/upload (CSV từ eRank/EverBee, listing đối thủ). Interface `ResearchDataSource` để R1.1 cắm Google Trends/API khác. **Không scraping Etsy.** |
+| D-05 | AI: Claude Haiku 5.5 (lite, free tool) và Sonnet 5.5 (deep, trả phí), qua AI Gateway Edge Function; JSON schema + Zod; prompt versioning. Chưa có fallback provider ở R1.0. |
+| D-06 | Thanh toán: **Paddle** (Merchant of Record) qua `PaymentAdapter`; dev trên Paddle Sandbox; Lemon Squeezy dự phòng. |
+| D-07 | UI tiếng Anh, thị trường US/UK/CA/AU, USD; chưa i18n nhưng toàn bộ chuỗi gom ở `src/strings/en.ts`. |
+| D-08 | Supabase Cloud (free → Pro trước launch) + Cloudflare Pages + GitHub private + Supabase CLI local (Docker). |
+| D-09 | Free tier vĩnh viễn có quota, không trial. |
+| D-10 | CLAUDE.md và docs kỹ thuật bằng tiếng Anh; BUSINESS_PLAN và DECISIONS bằng tiếng Việt; Claude trả lời bằng tiếng Việt. |
+
+## Vòng 2
+| ID | Quyết định |
+|---|---|
+| D-11 | Tên công khai tạm: **Seller Studio**. Chốt tên thật + domain trước Sprint 8 (kiểm tra domain & trademark). |
+| D-12 | R1.0 chỉ bán: **Free**, **Research $9.99/tháng hoặc $79/năm**, **Founding Member $29/tháng** (khóa giá, tự động có app mới). Các gói Creator/Education/Seller Pro/All-in-One seed sẵn với `active=false`. |
+| D-13 | Credit: 1 ví/user, cấp lại mỗi chu kỳ tháng, **không cộng dồn**. Lite = 1, Deep = 3. Quota: Free 3 (chỉ Lite), Research 60, Founding 150. Reserve → giữ khi thành công → refund khi lỗi, qua hàm `SECURITY DEFINER` + `idempotency_key`. Hiệu chỉnh sau Sprint 7. |
+| D-14 | Free Tool: khách ẩn danh chạy Lite → hiện một phần (2 ý tưởng) → nhập email → magic link → tài khoản Free, báo cáo lưu vào workspace. Chống lạm dụng: Turnstile + 1 lần/IP/ngày. |
+| D-15 | Auth R1.0: email/password + magic link, bắt buộc xác minh email. Google OAuth ở R1.1. |
+| D-16 | Job AI: bảng `ai_jobs` + `EdgeRuntime.waitUntil`; client theo dõi qua Realtime (polling fallback). Chưa dùng Queues/worker. |
+| D-17 | Resend (email), PostHog Cloud free (funnel), Sentry free (lỗi); `user_events` trong DB cho cross-sell engine. |
+| D-18 | Test: Vitest (logic), pgTAP (RLS, credit, webhook), Playwright (3 smoke flow), CI GitHub Actions. |
+| D-19 | Tuân thủ: nhãn provenance từng trường, disclaimer "không đảm bảo doanh số", giải thích Opportunity Score, cảnh báo trademark/bản quyền. |
+| D-20 | Pháp nhân nhận tiền: **cá nhân / hộ kinh doanh**. ⚠️ Cần xác minh Paddle chấp nhận seller cá nhân tại Việt Nam và phương thức payout trước Sprint 5; nếu không, chuyển Lemon Squeezy (đổi adapter). |
+| D-21 | Phiên đầu: viết CLAUDE.md + docs, `git init`, scaffold React/Vite/TS/Tailwind, `supabase init` + migration lõi (schema, RLS, credit ledger, seed modules/plans). |
+
+## Cập nhật
+| ID | Quyết định |
+|---|---|
+| D-22 | Repo: `github.com/donglak1010/Seller-Studio` (private). |
+| D-23 | **Paddle triển khai sau** (thay đổi lịch D-06/D-20). Sprint 5 vẫn xây `PaymentAdapter` + provider `dev` (cấp gói thủ công ở local/test) để luồng subscription/credit chạy được; tích hợp Paddle thật khi chủ dự án sẵn sàng, trước launch. |
+
+## Việc còn treo
+- Tên thương hiệu thật + domain (D-11).
+- Xác minh Paddle cho cá nhân Việt Nam và thời điểm tích hợp (D-20, D-23).
+- Con số credit/giá sau khi đo chi phí AI (D-13).

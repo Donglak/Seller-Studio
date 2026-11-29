@@ -1,0 +1,3 @@
+-- Local development test data only. Reference data (modules, plans) lives in migrations.
+-- Create test users through the local Studio (http://127.0.0.1:54323) or the app's sign-up flow;
+-- the on_auth_user_created trigger bootstraps profile, workspace and wallet automatically.
