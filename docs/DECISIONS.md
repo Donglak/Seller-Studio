@@ -42,6 +42,13 @@ Quy ước: thêm quyết định mới ở cuối, không sửa quyết định
 | D-22 | Repo: `github.com/Donglak/Seller-Studio`. |
 | D-23 | **Paddle triển khai sau** (thay đổi lịch D-06/D-20). Sprint 5 vẫn xây `PaymentAdapter` + provider `dev` (cấp gói thủ công ở local/test) để luồng subscription/credit chạy được; tích hợp Paddle thật khi chủ dự án sẵn sàng, trước launch. |
 
+## Số liệu đo thực tế
+| Ngày | Tác vụ | Model | Token vào / ra | Chi phí | Thời gian |
+|---|---|---|---|---|---|
+| 2026-11-30 | Research Lite ("homeschool nature journal", không dán dữ liệu) | claude-haiku-5-5 | 2,844 / 2,360 | $0.0015 | 16.5 s |
+
+Nhận xét: 1 credit Lite ≈ $0.0015 chi phí AI → gói Research (60 credit, $9.99) tốn tối đa ≈ $0.09 AI/tháng nếu chỉ dùng Lite. Chưa đo Deep (Sonnet 5.5). Chất lượng: không bịa số liệu, nhãn provenance đúng (không có dữ liệu → không có "verified"), ý tưởng cụ thể, có cảnh báo bản quyền.
+
 ## Việc còn treo
 - Tên thương hiệu thật + domain (D-11).
 - Xác minh Paddle cho cá nhân Việt Nam và thời điểm tích hợp (D-20, D-23).
