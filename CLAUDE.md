@@ -36,6 +36,14 @@ npm run test:db      # pgTAP tests in supabase/tests/database
 supabase migration new <name>   # always create schema changes as new migrations
 supabase functions serve        # run Edge Functions locally
 ```
+Local auth emails (verify, magic link, reset) land in Mailpit: http://127.0.0.1:54324 (API: `/api/v1/messages`).
+Local test account: `tests/e2e/fixtures.ts` — never use it outside the local stack.
+CI (`.github/workflows/ci.yml`): typecheck + Vitest + build, and `supabase db start` + pgTAP.
+
+## Auth
+- `src/core/auth/AuthProvider.tsx` (session context), `guards.tsx` (`RequireAuth`, `GuestOnly`), `validation.ts` (Zod).
+- PKCE flow; email links redirect back via `appUrl()`. Allowed redirect URLs are in `supabase/config.toml` (`additional_redirect_urls`) — add production URLs there and in the Supabase dashboard.
+- Email confirmation is required; sign-up shows "check your email" and creates no session until verified.
 
 ## Architecture — Modular Monolith
 One repo, one domain, one account, one billing system, one credit wallet, six modules.

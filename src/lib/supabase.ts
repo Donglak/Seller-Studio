@@ -8,4 +8,16 @@ if (!url || !anonKey) {
 }
 
 // Browser client: anon key only. Privileged work happens in Edge Functions.
-export const supabase = createClient(url ?? 'http://127.0.0.1:54321', anonKey ?? 'missing-anon-key')
+export const supabase = createClient(url ?? 'http://127.0.0.1:54321', anonKey ?? 'missing-anon-key', {
+  auth: {
+    flowType: 'pkce',          // email links come back as ?code=… and are exchanged automatically
+    detectSessionInUrl: true,
+    persistSession: true,
+    autoRefreshToken: true,
+  },
+})
+
+/** Absolute URL inside this app, used for auth email redirects. */
+export function appUrl(path: string): string {
+  return new URL(path, window.location.origin).toString()
+}
