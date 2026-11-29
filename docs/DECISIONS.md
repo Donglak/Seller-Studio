@@ -39,7 +39,7 @@ Quy ước: thêm quyết định mới ở cuối, không sửa quyết định
 ## Cập nhật
 | ID | Quyết định |
 |---|---|
-| D-22 | Repo: `github.com/donglak1010/Seller-Studio` (private). |
+| D-22 | Repo: `github.com/Donglak/Seller-Studio`. |
 | D-23 | **Paddle triển khai sau** (thay đổi lịch D-06/D-20). Sprint 5 vẫn xây `PaymentAdapter` + provider `dev` (cấp gói thủ công ở local/test) để luồng subscription/credit chạy được; tích hợp Paddle thật khi chủ dự án sẵn sàng, trước launch. |
 
 ## Việc còn treo
