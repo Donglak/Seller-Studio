@@ -29,6 +29,13 @@ Migrations: `supabase/migrations/`. Tests: `supabase/tests/database/`. Reference
 - `my_modules() → setof slug` — the caller's entitlements; the only entitlement RPC clients may call.
 - `join_waitlist(slug) → bool` — idempotent; planned modules only; also logs `waitlist_joined`. Direct inserts into `waitlist_entries` are blocked.
 - `user_events.event_name` must match `^[a-z][a-z0-9_]{2,63}$`.
+- `user_allows_deep(user)` (service role) / `my_allows_deep()` (client) — plan permits Deep reports.
+- Research job lifecycle (service role only, all atomic):
+  - `research_create_job(user, workspace, title, job_type, cost, input) → (job_id, project_id)` — membership check, max 2 in-flight jobs (`too_many_jobs` P0003), credit reserve (`insufficient_credits` P0001), project + job rows, `research_started` event.
+  - `research_start_job(job)` — queued → processing.
+  - `research_complete_job(job, report, score, prompt_version, model, ideas) → report_id` — idempotent; saves report + ideas, `research_completed` event.
+  - `research_fail_job(job, error)` — idempotent; failed + refund (`job:<id>:refund`).
+  - `research_fail_stale_jobs(user) → n` — fails + refunds jobs older than 10 minutes.
 - `is_workspace_member(workspace) → bool` — RLS helper (security definer).
 - `handle_new_user()` trigger — profile, workspace, membership, wallet, signup credits, convert lead.
 

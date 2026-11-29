@@ -405,8 +405,31 @@ isOneToOne: false
 "join_waitlist":
 { Args: { "p_slug": string }; Returns: boolean
                            },
+"my_allows_deep":
+{ Args: Record<PropertyKey, never>; Returns: boolean
+                           },
 "my_modules":
 { Args: Record<PropertyKey, never>; Returns: string[]
+                           },
+"research_complete_job":
+{ Args: { "p_ideas": Json,"p_job": string,"p_model": string,"p_prompt_version": string,"p_report": Json,"p_score": number }; Returns: string
+                           },
+"research_create_job":
+{ Args: { "p_cost": number,"p_input": Json,"p_job_type": string,"p_title": string,"p_user": string,"p_workspace": string }; Returns: {
+              "job_id": string,"project_id": string
+            }[]
+                           },
+"research_fail_job":
+{ Args: { "p_error": string,"p_job": string }; Returns: undefined
+                           },
+"research_fail_stale_jobs":
+{ Args: { "p_user": string }; Returns: number
+                           },
+"research_start_job":
+{ Args: { "p_job": string }; Returns: boolean
+                           },
+"user_allows_deep":
+{ Args: { "p_user": string }; Returns: boolean
                            },
 "user_modules":
 { Args: { "p_user"?: string }; Returns: string[]

@@ -19,6 +19,7 @@ const CreditsPage = named(() => import('@/pages/CreditsPage'), 'CreditsPage')
 const SettingsPage = named(() => import('@/pages/SettingsPage'), 'SettingsPage')
 const ComingSoonPage = named(() => import('@/pages/ComingSoonPage'), 'ComingSoonPage')
 const ResearchPage = named(() => import('@/modules/research/ResearchPage'), 'ResearchPage')
+const ReportPage = named(() => import('@/modules/research/ReportPage'), 'ReportPage')
 
 const page = (C: LazyExoticComponent<ComponentType>) => (
   <Suspense fallback={<PageLoader />}><C /></Suspense>
@@ -46,6 +47,7 @@ export const router = createBrowserRouter([
           { path: '/credits', element: <CreditsPage /> },
           { path: '/settings', element: <SettingsPage /> },
           { path: '/apps/research', element: <ResearchPage /> },
+          { path: '/apps/research/reports/:reportId', element: <ReportPage /> },
           { path: '/apps/:slug', element: <ComingSoonPage /> },
         ],
       },

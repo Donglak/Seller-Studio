@@ -1,0 +1,17 @@
+{
+  // Type-checks Supabase Edge Functions with Node's tsc (bare imports resolve from node_modules,
+  // matching the versions pinned in each function's deno.json).
+  "compilerOptions": {
+    "target": "es2023",
+    "module": "esnext",
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
+    "moduleResolution": "bundler",
+    "allowImportingTsExtensions": true,
+    "noEmit": true,
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "skipLibCheck": true,
+    "types": []
+  },
+  "include": ["supabase/functions/**/*.ts"]
+}

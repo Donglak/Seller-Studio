@@ -35,6 +35,8 @@ supabase db reset    # re-apply all migrations + seed.sql
 npm run test:db      # pgTAP tests in supabase/tests/database
 supabase migration new <name>   # always create schema changes as new migrations
 npm run db:types     # regenerate src/types/database.ts after every migration (supabase client is typed)
+npm run typecheck:functions     # tsc over supabase/functions (no local Deno needed)
+supabase functions serve --env-file <file with AI_PROVIDER=fake>   # E2E without API cost
 supabase functions serve        # run Edge Functions locally
 ```
 Local auth emails (verify, magic link, reset) land in Mailpit: http://127.0.0.1:54324 (API: `/api/v1/messages`).
@@ -76,6 +78,15 @@ docs/         BUSINESS_PLAN, PRODUCT_ARCHITECTURE, SRS, DATABASE, API_SPEC, AI_P
 - Analytics: `track()` / `trackOncePerSession()` with names from `src/core/analytics/events.ts` only (DB enforces `^[a-z][a-z0-9_]{2,63}$`). Funnel events → PostHog; business events → PostHog + `user_events`. Identify by user id only — never email/PII.
 - PostHog and Sentry are lazy-loaded and fully optional: no `VITE_POSTHOG_KEY` / `VITE_SENTRY_DSN` ⇒ no SDK download, no-op.
 - Pages are lazy routes in `src/app/router/router.tsx`; add new pages the same way.
+
+## Edge Functions & AI (Sprint 3)
+- Layout: `supabase/functions/<name>/index.ts` + `deno.json` (pinned npm imports — keep versions in sync with package.json). Shared code in `supabase/functions/_shared/`.
+- `_shared/research/report.ts` is imported by BOTH the function and the app (`@shared/...` alias) — bare `zod` imports only, no Deno/browser APIs.
+- AI goes through `_shared/ai/gateway.ts` (`AiProvider`): `AnthropicProvider` (Claude, `client.beta.messages.parse` + `betaZodOutputFormat`, server-side refusal fallback on Sonnet) or `FakeProvider` (`AI_PROVIDER=fake`). Model/effort/max_tokens/timeouts/prices live in `_shared/ai/models.ts`.
+- Secrets: `supabase/functions/.env` locally (gitignored, see `.env.example`), `supabase secrets set` in production. Never in `VITE_*`.
+- Job lifecycle is SQL (`research_create_job` → `research_start_job` → `research_complete_job` | `research_fail_job`, plus `research_fail_stale_jobs`), so credits/report/job always change atomically. Never update `ai_jobs` or credits directly from TS.
+- Error responses: `{ error: { code, message } }` with user-safe messages (`_shared/http.ts`).
+- Changing the prompt ⇒ new file `prompt.vN.ts` + bump `PROMPT_VERSION`; never edit a shipped prompt version in place.
 
 ## Non-negotiable rules
 1. **Secrets never reach the browser.** Only `VITE_*` public values in frontend. AI, Paddle, Resend keys live in Edge Function secrets.
