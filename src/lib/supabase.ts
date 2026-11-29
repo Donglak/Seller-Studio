@@ -1,4 +1,5 @@
 import { createClient } from '@supabase/supabase-js'
+import type { Database } from '@/types/database'
 
 const url = import.meta.env.VITE_SUPABASE_URL as string | undefined
 const anonKey = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined
@@ -8,7 +9,8 @@ if (!url || !anonKey) {
 }
 
 // Browser client: anon key only. Privileged work happens in Edge Functions.
-export const supabase = createClient(url ?? 'http://127.0.0.1:54321', anonKey ?? 'missing-anon-key', {
+// Types are generated from the local schema: `npm run db:types` after every migration.
+export const supabase = createClient<Database>(url ?? 'http://127.0.0.1:54321', anonKey ?? 'missing-anon-key', {
   auth: {
     flowType: 'pkce',          // email links come back as ?code=… and are exchanged automatically
     detectSessionInUrl: true,

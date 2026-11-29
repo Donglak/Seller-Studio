@@ -16,7 +16,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     let active = true
-    supabase.auth.getSession().then(({ data }) => {
+    supabase.auth.getSession().then(async ({ data }) => {
+      // A locally stored session may belong to a deleted/banned user: verify it with the server once.
+      if (data.session) {
+        const { error } = await supabase.auth.getUser()
+        if (error && (error.status === 401 || error.status === 403 || error.status === 404)) {
+          await supabase.auth.signOut({ scope: 'local' })
+          if (active) setState({ session: null, user: null, loading: false, lastEvent: 'SIGNED_OUT' })
+          return
+        }
+      }
       if (active) setState((s) => ({ ...s, session: data.session, user: data.session?.user ?? null, loading: false }))
     })
     const { data: sub } = supabase.auth.onAuthStateChange((event, session) => {

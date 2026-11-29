@@ -25,7 +25,10 @@ Migrations: `supabase/migrations/`. Tests: `supabase/tests/database/`. Reference
 ## Functions
 - `credit_apply(user, amount, type, key, ref?, desc?) → balance` — only mutation path; idempotent on key; raises `insufficient_credits` (P0001). service_role only.
 - `credit_reset_period(user, allowance, key) → balance` — monthly reset, no rollover. service_role only.
-- `user_modules(user?) → setof slug` — free plan modules + active/trialing/past_due subscriptions.
+- `user_modules(user) → setof slug` — free plan modules + active/trialing/past_due subscriptions. **service_role only** (Edge Functions).
+- `my_modules() → setof slug` — the caller's entitlements; the only entitlement RPC clients may call.
+- `join_waitlist(slug) → bool` — idempotent; planned modules only; also logs `waitlist_joined`. Direct inserts into `waitlist_entries` are blocked.
+- `user_events.event_name` must match `^[a-z][a-z0-9_]{2,63}$`.
 - `is_workspace_member(workspace) → bool` — RLS helper (security definer).
 - `handle_new_user()` trigger — profile, workspace, membership, wallet, signup credits, convert lead.
 

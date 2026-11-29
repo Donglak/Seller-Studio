@@ -1,33 +1,50 @@
+import { lazy, Suspense, type ComponentType, type LazyExoticComponent } from 'react'
 import { createBrowserRouter } from 'react-router'
-import { AppLayout } from '@/app/layouts/AppLayout'
+import { PageLoader } from '@/app/layouts/PageLoader'
 import { GuestOnly, RequireAuth } from '@/core/auth/guards'
 import { LandingPage } from '@/pages/LandingPage'
-import { DashboardPage } from '@/pages/DashboardPage'
-import { ComingSoonPage } from '@/pages/ComingSoonPage'
-import { LoginPage } from '@/pages/auth/LoginPage'
-import { RegisterPage } from '@/pages/auth/RegisterPage'
-import { ForgotPasswordPage } from '@/pages/auth/ForgotPasswordPage'
-import { ResetPasswordPage } from '@/pages/auth/ResetPasswordPage'
-import { ResearchPage } from '@/modules/research/ResearchPage'
+
+// Route-level code splitting: each page is its own chunk.
+const named = <K extends string>(loader: () => Promise<Record<K, ComponentType>>, name: K): LazyExoticComponent<ComponentType> =>
+  lazy(() => loader().then((m) => ({ default: m[name] })))
+
+const AppLayout = named(() => import('@/app/layouts/AppLayout'), 'AppLayout')
+const LoginPage = named(() => import('@/pages/auth/LoginPage'), 'LoginPage')
+const RegisterPage = named(() => import('@/pages/auth/RegisterPage'), 'RegisterPage')
+const ForgotPasswordPage = named(() => import('@/pages/auth/ForgotPasswordPage'), 'ForgotPasswordPage')
+const ResetPasswordPage = named(() => import('@/pages/auth/ResetPasswordPage'), 'ResetPasswordPage')
+const PricingPage = named(() => import('@/pages/PricingPage'), 'PricingPage')
+const DashboardPage = named(() => import('@/pages/DashboardPage'), 'DashboardPage')
+const CreditsPage = named(() => import('@/pages/CreditsPage'), 'CreditsPage')
+const SettingsPage = named(() => import('@/pages/SettingsPage'), 'SettingsPage')
+const ComingSoonPage = named(() => import('@/pages/ComingSoonPage'), 'ComingSoonPage')
+const ResearchPage = named(() => import('@/modules/research/ResearchPage'), 'ResearchPage')
+
+const page = (C: LazyExoticComponent<ComponentType>) => (
+  <Suspense fallback={<PageLoader />}><C /></Suspense>
+)
 
 export const router = createBrowserRouter([
   { path: '/', element: <LandingPage /> },
+  { path: '/pricing', element: page(PricingPage) },
   {
     element: <GuestOnly />,
     children: [
-      { path: '/login', element: <LoginPage /> },
-      { path: '/register', element: <RegisterPage /> },
-      { path: '/forgot-password', element: <ForgotPasswordPage /> },
+      { path: '/login', element: page(LoginPage) },
+      { path: '/register', element: page(RegisterPage) },
+      { path: '/forgot-password', element: page(ForgotPasswordPage) },
     ],
   },
-  { path: '/reset-password', element: <ResetPasswordPage /> },
+  { path: '/reset-password', element: page(ResetPasswordPage) },
   {
     element: <RequireAuth />,
     children: [
       {
-        element: <AppLayout />,
+        element: page(AppLayout),
         children: [
           { path: '/dashboard', element: <DashboardPage /> },
+          { path: '/credits', element: <CreditsPage /> },
+          { path: '/settings', element: <SettingsPage /> },
           { path: '/apps/research', element: <ResearchPage /> },
           { path: '/apps/:slug', element: <ComingSoonPage /> },
         ],

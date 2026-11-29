@@ -34,6 +34,7 @@ supabase start       # local stack (Docker) — Studio at http://127.0.0.1:54323
 supabase db reset    # re-apply all migrations + seed.sql
 npm run test:db      # pgTAP tests in supabase/tests/database
 supabase migration new <name>   # always create schema changes as new migrations
+npm run db:types     # regenerate src/types/database.ts after every migration (supabase client is typed)
 supabase functions serve        # run Edge Functions locally
 ```
 Local auth emails (verify, magic link, reset) land in Mailpit: http://127.0.0.1:54324 (API: `/api/v1/messages`).
@@ -66,6 +67,15 @@ docs/         BUSINESS_PLAN, PRODUCT_ARCHITECTURE, SRS, DATABASE, API_SPEC, AI_P
 - Modules may import from `core/`, `components/`, `lib/`, `strings/`; **modules never import from other modules** — cross-module handoff (e.g. "Create this product" App01→App02) goes through shared tables (`projects`, `product_ideas`) and the router.
 - Module slugs in `src/core/modules/registry.ts` must match `public.modules.slug`.
 - Adding a module must not require changes to Core (NFR-006).
+
+## Shared Core (use these, don't re-implement)
+- Workspace: `useCurrentWorkspace`, `useRenameWorkspace`, `useProjects` — `src/core/workspace/useWorkspace.ts`
+- Entitlements: `useEntitlements`, `<RequireModule slug>` — `src/core/entitlements/` (UI gate only; Edge Functions must re-check with `user_modules(p_user)` as service role). Clients call `my_modules()`, never `user_modules()`.
+- Credits: `useCreditBalance`, `useCreditHistory` — `src/core/credits/`
+- Waitlist: `useWaitlist(slug)` → RPC `join_waitlist(slug)` — `src/core/modules/useWaitlist.ts`
+- Analytics: `track()` / `trackOncePerSession()` with names from `src/core/analytics/events.ts` only (DB enforces `^[a-z][a-z0-9_]{2,63}$`). Funnel events → PostHog; business events → PostHog + `user_events`. Identify by user id only — never email/PII.
+- PostHog and Sentry are lazy-loaded and fully optional: no `VITE_POSTHOG_KEY` / `VITE_SENTRY_DSN` ⇒ no SDK download, no-op.
+- Pages are lazy routes in `src/app/router/router.tsx`; add new pages the same way.
 
 ## Non-negotiable rules
 1. **Secrets never reach the browser.** Only `VITE_*` public values in frontend. AI, Paddle, Resend keys live in Edge Function secrets.
