@@ -3,8 +3,8 @@
 import { z } from 'zod'
 import { CATEGORIES, MARKETS, type StoredReport } from '../research/report.ts'
 
-/** Ideas visible before the email gate. */
-export const PREVIEW_IDEAS = 2
+/** Ideas shown in full before the email gate; the others show their title only (the hook, D-38). */
+export const PREVIEW_IDEAS = 1
 
 export const FreeToolInput = z.object({
   keyword: z.string({ error: 'Enter a keyword (at least 2 characters).' }).trim().min(2, 'Enter a keyword (at least 2 characters).').max(80),
@@ -31,6 +31,8 @@ export interface FreeToolPreview {
   summary: string
   saturation: string
   ideas: { title: string; description: string; format: string; difficulty: string; primary_keyword: string }[]
+  /** Titles of the ideas behind the email gate — no description, keywords or format. */
+  locked_titles: string[]
   hidden: { ideas: number; keywords: number; clusters: number; checklist: number }
   warnings: string[]
   risks: { type: string; note: string }[]
@@ -49,6 +51,7 @@ export function buildPreview(report: StoredReport): FreeToolPreview {
     ideas: report.product_ideas.slice(0, PREVIEW_IDEAS).map((i) => ({
       title: i.title, description: i.description, format: i.format, difficulty: i.difficulty, primary_keyword: i.primary_keyword,
     })),
+    locked_titles: report.product_ideas.slice(PREVIEW_IDEAS).map((i) => i.title),
     hidden: {
       ideas: Math.max(0, report.product_ideas.length - PREVIEW_IDEAS),
       keywords: keywords.size,

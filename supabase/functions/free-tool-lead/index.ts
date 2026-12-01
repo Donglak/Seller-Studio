@@ -1,12 +1,11 @@
 // POST /functions/v1/free-tool-lead { claim_token, email } — email gate of the Free Tool.
 // Stores the lead (source free_tool). The browser then requests the magic link via Supabase Auth.
-import { corsHeaders, errorJson, json } from '../_shared/http.ts'
+import { errorJson, json, withCors } from '../_shared/http.ts'
 import { adminClient } from '../_shared/supabase.ts'
 import { sha256Hex } from '../_shared/crypto.ts'
 import { LeadInput } from '../_shared/funnel/freeTool.ts'
 
-Deno.serve(async (req) => {
-  if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders })
+Deno.serve(withCors(async (req) => {
   if (req.method !== 'POST') return errorJson(405, 'method_not_allowed', 'Use POST.')
 
   let body: unknown
@@ -34,4 +33,4 @@ Deno.serve(async (req) => {
     return errorJson(500, 'internal', 'Could not save your email. Please try again.')
   }
   return json({ ok: true })
-})
+}))

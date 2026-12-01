@@ -1,4 +1,5 @@
 import { useRef, useState, type FormEvent } from 'react'
+import { LockIcon } from 'lucide-react'
 import { CATEGORIES, MARKETS } from '@shared/research/report'
 import type { FreeToolResponse } from '@shared/funnel/freeTool'
 import { t } from '@/strings/en'
@@ -124,7 +125,6 @@ function Preview({ result, onReset }: { result: FreeToolResponse; onReset: () =>
             </li>
           ))}
         </ul>
-        <p className="mt-2 text-sm text-[var(--pencil)]">{f.locked(p.hidden)}</p>
       </div>
 
       <div className="rounded bg-[var(--ink)] p-5 text-[var(--paper)]">
@@ -134,9 +134,24 @@ function Preview({ result, onReset }: { result: FreeToolResponse; onReset: () =>
             <p className="mt-1 text-sm opacity-90">{f.sentBody(gate.data)}</p>
           </div>
         ) : (
-          <form onSubmit={submit} className="space-y-3">
-            <p className="display text-xl font-semibold">{f.gateTitle}</p>
-            <p className="text-sm opacity-90">{f.gateBody}</p>
+          <form onSubmit={submit} className="space-y-4">
+            <div>
+              <p className="display text-xl font-semibold">{f.gateTitle}</p>
+              <p className="mt-1 text-sm opacity-90">{f.gateLead(p.locked_titles.length)}</p>
+            </div>
+            {p.locked_titles.length > 0 && (
+              <ul className="space-y-2" aria-label={f.lockedLabel}>
+                {p.locked_titles.map((title) => (
+                  <li key={title} className="flex items-start gap-2 rounded bg-white/10 px-3 py-2 text-sm font-medium">
+                    <LockIcon className="mt-0.5 size-4 shrink-0 text-[var(--marker)]" aria-hidden="true" />
+                    <span>{title}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+            <ul className="space-y-1 text-sm opacity-90">
+              {f.gateExtras(p.hidden).map((x) => <li key={x}>+ {x}</li>)}
+            </ul>
             <div className="flex flex-col gap-3 sm:flex-row">
               <label htmlFor="ft-email" className="sr-only">{f.email}</label>
               <input id="ft-email" type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)}
@@ -147,6 +162,7 @@ function Preview({ result, onReset }: { result: FreeToolResponse; onReset: () =>
                 {gate.isPending ? f.gateSending : f.gateCta}
               </button>
             </div>
+            <p className="text-xs opacity-75">{f.gateBody}</p>
             {gate.error && <p role="alert" className="text-sm text-amber-200">{gate.error.message}</p>}
           </form>
         )}

@@ -25,18 +25,22 @@ describe('free tool preview', () => {
     expect(p.ideas).toHaveLength(Math.min(PREVIEW_IDEAS, s.product_ideas.length))
     expect(p.hidden.ideas).toBe(Math.max(0, s.product_ideas.length - PREVIEW_IDEAS))
     expect(p.hidden.clusters).toBe(s.keyword_clusters.length)
+    expect(p.locked_titles).toEqual(s.product_ideas.slice(PREVIEW_IDEAS).map((i) => i.title))
     expect(p.score).toBe(s.meta.score)
   })
 
   it('never leaks gated fields (keywords lists, clusters, checklist)', () => {
-    const p = buildPreview(stored())
-    const json = JSON.stringify(p)
     const s = stored()
+    s.product_ideas = s.product_ideas.map((i, n) => ({ ...i, description: `unique description ${n}` }))
+    const p = buildPreview(s)
+    const json = JSON.stringify(p)
     for (const k of s.keyword_clusters.flatMap((c) => c.keywords)) {
       if (k !== s.meta.keyword && !p.ideas.some((i) => i.primary_keyword === k)) expect(json).not.toContain(`"${k}"`)
     }
     for (const step of s.validation_checklist) expect(json).not.toContain(step)
     expect(Object.keys(p.ideas[0]!)).not.toContain('keywords')
+    // Locked ideas reveal their title only.
+    for (const idea of s.product_ideas.slice(PREVIEW_IDEAS)) expect(json).not.toContain(idea.description)
   })
 
   it('always shows compliance risks, not market risks', () => {

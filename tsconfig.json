@@ -25,5 +25,7 @@
     "erasableSyntaxOnly": true,
     "noFallthroughCasesInSwitch": true
   },
-  "include": ["src", "tests"]
+  "include": ["src", "tests"],
+  // Playwright specs run in Node and are type-checked by Playwright itself.
+  "exclude": ["tests/e2e"]
 }

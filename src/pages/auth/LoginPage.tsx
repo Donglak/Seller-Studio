@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router'
 import { supabase, appUrl } from '@/lib/supabase'
-import { emailSchema, firstError } from '@/core/auth/validation'
+import { emailSchema, firstError, safeRedirectPath } from '@/core/auth/validation'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -12,7 +12,7 @@ import { t } from '@/strings/en'
 export function LoginPage() {
   const navigate = useNavigate()
   const location = useLocation()
-  const from = (location.state as { from?: string } | null)?.from ?? '/dashboard'
+  const from = safeRedirectPath((location.state as { from?: unknown } | null)?.from)
 
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')

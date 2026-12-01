@@ -38,11 +38,14 @@ npm run db:types     # regenerate src/types/database.ts after every migration (s
 npm run typecheck:functions     # tsc over supabase/functions (no local Deno needed)
 supabase functions serve --env-file <file with AI_PROVIDER=fake>   # E2E without API cost
 supabase functions serve        # run Edge Functions locally
+npm run functions:e2e           # functions with supabase/functions/e2e.env (fake AI, dev payments, test Turnstile)
+npm run test:e2e                # Playwright smokes (needs supabase start + functions:e2e)
+node scripts/ai-cost-report.mjs [days]   # AI cost per task + worst-case margin per plan
 node scripts/dev-billing.mjs <renew|cancel|past_due|end|replay> <email>   # dev-provider lifecycle events (local)
 ```
 Local auth emails (verify, magic link, reset) land in Mailpit: http://127.0.0.1:54324 (API: `/api/v1/messages`).
 Local test account: `tests/e2e/fixtures.ts` — never use it outside the local stack.
-CI (`.github/workflows/ci.yml`): typecheck + Vitest + build, and `supabase db start` + pgTAP.
+CI (`.github/workflows/ci.yml`): typecheck + Vitest + build · `supabase db start` + pgTAP · Playwright smokes on the local stack.
 
 ## Auth
 - `src/core/auth/AuthProvider.tsx` (session context), `guards.tsx` (`RequireAuth`, `GuestOnly`), `validation.ts` (Zod).
@@ -103,7 +106,7 @@ docs/         BUSINESS_PLAN, PRODUCT_ARCHITECTURE, SRS, DATABASE, API_SPEC, AI_P
 ## Non-negotiable rules
 1. **Secrets never reach the browser.** Only `VITE_*` public values in frontend. AI, Paddle, Resend keys live in Edge Function secrets.
 2. **No AI calls from the browser.** All AI goes through the AI Gateway Edge Function.
-3. **RLS on every table.** New table ⇒ enable RLS + policies + pgTAP test in the same migration PR.
+3. **RLS on every table.** New table ⇒ enable RLS + policies + pgTAP test in the same migration PR. Client roles get read-only grants by default; any client write must be an explicit grant and is checked by `supabase/tests/database/security.test.sql` (see `docs/SECURITY.md`).
 4. **Clients never write billing/credit state.** `subscriptions`, `credit_*`, `payment_events`, `ai_jobs`, `research_reports` are written only by Edge Functions with the service role.
 5. **Credits change only via `public.credit_apply()` / `credit_reset_period()`** with a unique `idempotency_key` (e.g. `job:<id>`, `job:<id>:refund`, `period:<user>:<plan>:<cycle start>`). Flow: reserve on job create → keep on success → refund on failure. Never negative.
 6. **Webhooks are idempotent**: insert into `payment_events (provider, event_id)` first; skip duplicates. Verify signatures.

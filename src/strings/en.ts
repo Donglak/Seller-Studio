@@ -10,7 +10,7 @@ export const t = {
     howTitle: 'How the free report works',
     how: [
       { title: 'Describe the niche', body: 'A keyword buyers might search, like “toddler busy book” or “wedding seating chart”.' },
-      { title: 'Read the preview', body: 'An opportunity score with its reasoning, the first two product ideas and any trademark warnings.' },
+      { title: 'Read the preview', body: 'An opportunity score with its reasoning, your first product idea in full and any trademark warnings.' },
       { title: 'Save the full report', body: 'Enter your email and we send a sign-in link. The whole report — every idea, keyword cluster and validation step — lands in your new workspace.' },
     ],
     appsTitle: 'One account, six tools',
@@ -36,19 +36,19 @@ export const t = {
     scoreLabel: 'Opportunity score',
     scoreNote: 'Weighted from six criteria. An estimate, not a sales forecast.',
     saturation: (s: string) => `Competition: ${s}`,
-    ideasTitle: 'First product ideas',
-    locked: (n: { ideas: number; keywords: number; checklist: number }) => {
-      const parts = [
-        n.ideas > 0 ? `${n.ideas} more ${n.ideas === 1 ? 'idea' : 'ideas'}` : null,
-        `${n.keywords} ${n.keywords === 1 ? 'keyword' : 'keywords'}`,
-        `a ${n.checklist}-step validation checklist`,
-      ].filter(Boolean)
-      return `The full report adds ${parts.slice(0, -1).join(', ')} and ${parts.at(-1)}.`
-    },
-    gateTitle: 'Get the full report',
-    gateBody: 'We email you a sign-in link. No password, no card. Only account emails — no newsletters.',
+    ideasTitle: 'Your first product idea',
+    gateTitle: 'Your full report is ready',
+    gateLead: (n: number) => n === 0
+      ? 'The rest of the research for this niche is already written:'
+      : `${n} more product ${n === 1 ? 'idea is' : 'ideas are'} already written for this niche:`,
+    gateExtras: (n: { keywords: number; checklist: number }) => [
+      `${n.keywords} buyer ${n.keywords === 1 ? 'keyword' : 'keywords'} grouped by intent`,
+      `a ${n.checklist}-step checklist to validate the idea before you design anything`,
+    ],
+    gateBody: 'Free. One sign-in link, no password, no card, no newsletters.',
+    lockedLabel: 'Locked until you save the report',
     email: 'Email',
-    gateCta: 'Email me the link',
+    gateCta: 'Send my report',
     gateSending: 'Sending…',
     sentTitle: 'Check your inbox',
     sentBody: (email: string) => `We sent a sign-in link to ${email}. Open it in this browser to save the report to your workspace.`,

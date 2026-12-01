@@ -45,21 +45,47 @@ isOneToOne: false
                   ]
                 },"ai_usage_logs": {
                   Row: {
-                    "cost_usd": number,"created_at": string,"id": string,"input_tokens": number,"job_id": string | null,"latency_ms": number | null,"model": string,"output_tokens": number,"prompt_version": string | null,"provider": string,"user_id": string | null
+                    "anonymous_report_id": string | null,"cost_usd": number,"created_at": string,"id": string,"input_tokens": number,"job_id": string | null,"latency_ms": number | null,"model": string,"output_tokens": number,"prompt_version": string | null,"provider": string,"user_id": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "cost_usd"?: number,"created_at"?: string,"id"?: string,"input_tokens"?: number,"job_id"?: string | null,"latency_ms"?: number | null,"model": string,"output_tokens"?: number,"prompt_version"?: string | null,"provider": string,"user_id"?: string | null
+                    "anonymous_report_id"?: string | null,"cost_usd"?: number,"created_at"?: string,"id"?: string,"input_tokens"?: number,"job_id"?: string | null,"latency_ms"?: number | null,"model": string,"output_tokens"?: number,"prompt_version"?: string | null,"provider": string,"user_id"?: string | null
                   }
                   Update: {
-                    "cost_usd"?: number,"created_at"?: string,"id"?: string,"input_tokens"?: number,"job_id"?: string | null,"latency_ms"?: number | null,"model"?: string,"output_tokens"?: number,"prompt_version"?: string | null,"provider"?: string,"user_id"?: string | null
+                    "anonymous_report_id"?: string | null,"cost_usd"?: number,"created_at"?: string,"id"?: string,"input_tokens"?: number,"job_id"?: string | null,"latency_ms"?: number | null,"model"?: string,"output_tokens"?: number,"prompt_version"?: string | null,"provider"?: string,"user_id"?: string | null
                   }
                   Relationships: [
                     {
+      foreignKeyName: "ai_usage_logs_anonymous_report_id_fkey"
+      columns: ["anonymous_report_id"]
+isOneToOne: false
+      referencedRelation: "anonymous_reports"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "ai_usage_logs_job_id_fkey"
       columns: ["job_id"]
 isOneToOne: false
       referencedRelation: "ai_jobs"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"anonymous_reports": {
+                  Row: {
+                    "category": string | null,"claim_token_hash": string,"claimed_at": string | null,"claimed_by": string | null,"claimed_report_id": string | null,"completed_at": string | null,"created_at": string,"email": string | null,"error_message": string | null,"expires_at": string,"id": string,"ideas": Json | null,"ip_hash": string,"keyword": string,"model": string | null,"prompt_version": string | null,"report_json": Json | null,"score": number | null,"status": string,"target_market": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "category"?: string | null,"claim_token_hash": string,"claimed_at"?: string | null,"claimed_by"?: string | null,"claimed_report_id"?: string | null,"completed_at"?: string | null,"created_at"?: string,"email"?: string | null,"error_message"?: string | null,"expires_at"?: string,"id"?: string,"ideas"?: Json | null,"ip_hash": string,"keyword": string,"model"?: string | null,"prompt_version"?: string | null,"report_json"?: Json | null,"score"?: number | null,"status"?: string,"target_market"?: string | null
+                  }
+                  Update: {
+                    "category"?: string | null,"claim_token_hash"?: string,"claimed_at"?: string | null,"claimed_by"?: string | null,"claimed_report_id"?: string | null,"completed_at"?: string | null,"created_at"?: string,"email"?: string | null,"error_message"?: string | null,"expires_at"?: string,"id"?: string,"ideas"?: Json | null,"ip_hash"?: string,"keyword"?: string,"model"?: string | null,"prompt_version"?: string | null,"report_json"?: Json | null,"score"?: number | null,"status"?: string,"target_market"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "anonymous_reports_claimed_report_id_fkey"
+      columns: ["claimed_report_id"]
+isOneToOne: false
+      referencedRelation: "research_reports"
       referencedColumns: ["id"]
     }
                   ]
@@ -121,6 +147,20 @@ isOneToOne: false
                   }
                   Update: {
                     "balance"?: number,"id"?: string,"updated_at"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"email_log": {
+                  Row: {
+                    "created_at": string,"id": string,"provider": string | null,"provider_message_id": string | null,"template": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"id"?: string,"provider"?: string | null,"provider_message_id"?: string | null,"template": string,"user_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"id"?: string,"provider"?: string | null,"provider_message_id"?: string | null,"template"?: string,"user_id"?: string
                   }
                   Relationships: [
                     
@@ -424,6 +464,24 @@ isOneToOne: false
                            },
 "credit_reset_period":
 { Args: { "p_allowance": number,"p_key": string,"p_user": string }; Returns: number
+                           },
+"free_tool_claim":
+{ Args: { "p_token_hash": string,"p_user": string }; Returns: string
+                           },
+"free_tool_complete":
+{ Args: { "p_id": string,"p_ideas": Json,"p_model": string,"p_prompt_version": string,"p_report": Json,"p_score": number }; Returns: undefined
+                           },
+"free_tool_fail":
+{ Args: { "p_error": string,"p_id": string }; Returns: undefined
+                           },
+"free_tool_purge":
+{ Args: Record<PropertyKey, never>; Returns: number
+                           },
+"free_tool_set_lead":
+{ Args: { "p_email": string,"p_token_hash": string }; Returns: string
+                           },
+"free_tool_start":
+{ Args: { "p_category": string,"p_daily_cap"?: number,"p_ip_hash": string,"p_keyword": string,"p_market": string,"p_per_ip"?: number,"p_token_hash": string }; Returns: string
                            },
 "is_workspace_member":
 { Args: { "p_workspace": string }; Returns: boolean

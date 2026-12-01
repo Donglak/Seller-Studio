@@ -37,3 +37,50 @@ jobs:
         run: supabase db start
       - name: Run database tests
         run: supabase test db
+
+  e2e:
+    name: Playwright smoke (local stack, fake AI, dev payments)
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+      - name: Start Supabase (auth, rest, realtime, mail, functions)
+        run: supabase start -x studio,imgproxy,postgres-meta,logflare,vector,supavisor
+      - name: Frontend env for the local stack
+        run: |
+          eval "$(supabase status -o env)"
+          {
+            echo "VITE_SUPABASE_URL=$API_URL"
+            echo "VITE_SUPABASE_ANON_KEY=$ANON_KEY"
+            echo "VITE_TURNSTILE_SITE_KEY=1x00000000000000000000AA"
+          } > .env.local
+      - name: Serve Edge Functions (fake AI, dev payments)
+        run: |
+          nohup supabase functions serve --env-file supabase/functions/e2e.env > functions.log 2>&1 &
+          for i in $(seq 1 60); do
+            code=$(curl -s -o /dev/null -w '%{http_code}' -X POST http://127.0.0.1:54321/functions/v1/free-tool -H 'Content-Type: application/json' -d '{}' || true)
+            [ "$code" = "400" ] || [ "$code" = "401" ] && break
+            sleep 2
+          done
+          echo "functions ready ($code)"
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e
+        env:
+          CI: 'true'
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: |
+            playwright-report/
+            test-results/
+            functions.log
+          retention-days: 7

@@ -1,13 +1,12 @@
 // POST /functions/v1/create-checkout  { plan_code }
 // → { provider: 'paddle', transaction_id }  (client opens Paddle.js checkout)
 // → { provider: 'dev', status }             (local only: subscription activated immediately)
-import { corsHeaders, errorJson, json } from '../_shared/http.ts'
+import { errorJson, json, withCors } from '../_shared/http.ts'
 import { adminClient, userFromRequest } from '../_shared/supabase.ts'
 import { checkoutAdapter, processEvent } from '../_shared/billing/runtime.ts'
 import { BillingError, CheckoutInput } from '../_shared/billing/types.ts'
 
-Deno.serve(async (req) => {
-  if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders })
+Deno.serve(withCors(async (req) => {
   if (req.method !== 'POST') return errorJson(405, 'method_not_allowed', 'Use POST.')
 
   const user = await userFromRequest(req)
@@ -52,4 +51,4 @@ Deno.serve(async (req) => {
     }
     return errorJson(502, 'provider_error', 'Could not start checkout. Please try again.')
   }
-})
+}))

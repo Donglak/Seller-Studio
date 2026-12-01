@@ -1,7 +1,7 @@
 // POST /functions/v1/free-tool — anonymous Lite run (D-14). Called with the anon key, no user session.
 // Turnstile + 1 run per IP per day + global daily cap. Runs synchronously (~20 s) and returns a partial
 // preview plus a one-time claim token; the full report is kept server-side until claimed.
-import { corsHeaders, errorJson, json } from '../_shared/http.ts'
+import { errorJson, json, withCors } from '../_shared/http.ts'
 import { adminClient } from '../_shared/supabase.ts'
 import { AiError } from '../_shared/ai/gateway.ts'
 import { aiProviderFromEnv } from '../_shared/ai/fromEnv.ts'
@@ -23,8 +23,7 @@ const LIMIT_ERRORS: Record<string, [number, string, string]> = {
   free_tool_daily_cap: [429, 'free_tool_busy', 'The free tool is very busy right now. Create a free account to run a report.'],
 }
 
-Deno.serve(async (req) => {
-  if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders })
+Deno.serve(withCors(async (req) => {
   if (req.method !== 'POST') return errorJson(405, 'method_not_allowed', 'Use POST.')
 
   let body: unknown
@@ -102,4 +101,4 @@ Deno.serve(async (req) => {
     await db.rpc('free_tool_fail', { p_id: runId, p_error: err instanceof Error ? err.message : 'failed' })
     return errorJson(502, 'generation_failed', 'We could not generate this report. Please try again in a moment.')
   }
-})
+}))

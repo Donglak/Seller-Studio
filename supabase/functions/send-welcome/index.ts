@@ -1,14 +1,13 @@
 // POST /functions/v1/send-welcome (JWT) — sends the welcome email once per verified user.
 // Called by the app on first sign-in; idempotent through email_log(user_id, template).
-import { corsHeaders, errorJson, json } from '../_shared/http.ts'
+import { errorJson, json, withCors } from '../_shared/http.ts'
 import { adminClient, userFromRequest } from '../_shared/supabase.ts'
 import { emailProviderFromEnv } from '../_shared/email/provider.ts'
 import { welcomeEmail } from '../_shared/email/templates.ts'
 
 const TEMPLATE = 'welcome'
 
-Deno.serve(async (req) => {
-  if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders })
+Deno.serve(withCors(async (req) => {
   if (req.method !== 'POST') return errorJson(405, 'method_not_allowed', 'Use POST.')
 
   const user = await userFromRequest(req)
@@ -36,4 +35,4 @@ Deno.serve(async (req) => {
     console.error('send-welcome', e instanceof Error ? e.message : e)
     return errorJson(502, 'provider_error', 'Could not send the email right now.')
   }
-})
+}))

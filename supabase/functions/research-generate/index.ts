@@ -1,7 +1,7 @@
 // POST /functions/v1/research-generate
 // Validates input, checks entitlement, reserves credits, creates an ai_jobs row and returns 202.
 // The AI call runs in the background (EdgeRuntime.waitUntil); the client watches ai_jobs via Realtime.
-import { corsHeaders, errorJson, json } from '../_shared/http.ts'
+import { errorJson, json, withCors } from '../_shared/http.ts'
 import { adminClient, userFromRequest } from '../_shared/supabase.ts'
 import { AiError, type AiProvider } from '../_shared/ai/gateway.ts'
 import { aiProviderFromEnv } from '../_shared/ai/fromEnv.ts'
@@ -16,8 +16,7 @@ const PG_ERRORS: Record<string, [number, string, string]> = {
   not_workspace_member: [403, 'forbidden', 'You do not have access to this workspace.'],
 }
 
-Deno.serve(async (req) => {
-  if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders })
+Deno.serve(withCors(async (req) => {
   if (req.method !== 'POST') return errorJson(405, 'method_not_allowed', 'Use POST.')
 
   const user = await userFromRequest(req)
@@ -87,7 +86,7 @@ Deno.serve(async (req) => {
   EdgeRuntime.waitUntil(runJob({ jobId: job_id, userId: user.id, task, input, warnings, ai }))
 
   return json({ job_id, project_id, status: 'queued', credits_reserved: cost, warnings }, 202)
-})
+}))
 
 async function runJob(args: {
   jobId: string

@@ -29,7 +29,7 @@ select lives_ok($$ insert into public.user_events (user_id, event_name) values (
 select throws_ok($$ insert into public.user_events (user_id, event_name) values ('44444444-4444-4444-4444-444444444444', 'dashboard_viewed') $$,
                  '42501', null, 'user cannot record events for others');
 select throws_ok($$ insert into public.user_events (user_id, event_name) values ('33333333-3333-3333-3333-333333333333', 'Bad Name!') $$,
-                 '23514', null, 'event name format enforced');
+                 '42501', null, 'clients can only log allowlisted event names');
 
 select * from finish();
 rollback;

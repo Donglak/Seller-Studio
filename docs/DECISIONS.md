@@ -86,7 +86,16 @@ Nhận xét:
 | D-36 | Welcome email gửi khi user đã xác minh vào app lần đầu (`send-welcome`, chống gửi trùng bằng `email_log`). `EmailProvider`: `resend` (production, cần domain đã xác minh — chờ D-11), `mailpit` (local), `console`. Turnstile local dùng test key công khai của Cloudflare; key thật trước launch. |
 | D-37 | Gợi ý nâng cấp R1.0 theo luật đơn giản: Free còn ≤ 1 credit (dashboard), Deep bị khóa, thiếu credit — ghi `upgrade_prompt_viewed/clicked`. Upsell theo hành vi để R1.1. |
 
+## Sprint 7
+| ID | Quyết định |
+|---|---|
+| D-38 | Free Tool: xem trước hiện **1 ý tưởng đầy đủ**; các ý tưởng còn lại chỉ hiện **tên** (khóa) trong khối email gate kèm hook có số liệu ("N more product ideas are already written for this niche…", số keyword, checklist). Thay đổi D-34. |
+| D-39 | Giữ giá credit **Lite = 1, Deep = 3** (D-13) theo số đo thực tế; theo dõi bằng `scripts/ai-cost-report.mjs`. ⚠️ Phát hiện sau khi chốt: gói **Research năm** ($79/năm, 60 credit/tháng) trường hợp xấu nhất = **20%** doanh thu thuần (> mục tiêu 15%); Research tháng 13.8%, Founding 11.5% — cần chủ dự án quyết định (xem Việc còn treo). |
+| D-40 | Bảo mật (docs/SECURITY.md): thu hồi TRUNCATE/REFERENCES/TRIGGER và quyền ghi thừa của client, client chỉ ghi được 5 sự kiện UI, CORS theo `ALLOWED_ORIGINS`, chặn open redirect, security headers + CSP report-only cho Cloudflare Pages. Bất biến được kiểm bằng `security.test.sql`. |
+| D-42 | Gói Research năm: **giữ nguyên** $79/năm, 60 credit/tháng cho beta dù trường hợp xấu nhất 20% (D-39). Chi phí tuyệt đối thấp (≤ ~$1.24/user/tháng); xem lại bằng `scripts/ai-cost-report.mjs` với số liệu thật sau beta. |
+| D-41 | E2E: Playwright 3 smoke flow (funnel, research, billing dev) chạy trên local stack với `supabase/functions/e2e.env` (AI fake, thanh toán dev, Turnstile test) — chạy local (`npm run test:e2e`) và là job CI thứ 3. |
+
 ## Việc còn treo
 - Tên thương hiệu thật + domain (D-11) — cũng chặn việc gửi email thật qua Resend (D-36).
 - Xác minh tài khoản Paddle (cá nhân/hộ kinh doanh Việt Nam, payout) — tài khoản đã có, bước "Verify your account" chưa làm (D-20, D-27).
-- Con số credit/giá sau khi đo chi phí AI (D-13).
+- Xem lại chi phí AI gói Research năm sau beta (D-42).

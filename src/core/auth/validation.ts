@@ -16,3 +16,9 @@ export function firstError(result: { success: boolean; error?: z.ZodError }): st
   if (result.success) return null
   return result.error?.issues[0]?.message ?? 'Invalid input.'
 }
+
+/** Post-login destination: in-app paths only (blocks `//evil.com`, `https://…`, `/\evil.com`). */
+export function safeRedirectPath(path: unknown, fallback = '/dashboard'): string {
+  if (typeof path !== 'string' || !path.startsWith('/') || path.startsWith('//') || path.startsWith('/\\')) return fallback
+  return path
+}

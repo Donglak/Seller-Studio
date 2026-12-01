@@ -1,12 +1,11 @@
 // POST /functions/v1/claim-report { claim_token } (JWT) — copies a Free Tool report into the
 // caller's workspace. Idempotent; no credits charged.
-import { corsHeaders, errorJson, json } from '../_shared/http.ts'
+import { errorJson, json, withCors } from '../_shared/http.ts'
 import { adminClient, userFromRequest } from '../_shared/supabase.ts'
 import { sha256Hex } from '../_shared/crypto.ts'
 import { ClaimInput } from '../_shared/funnel/freeTool.ts'
 
-Deno.serve(async (req) => {
-  if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders })
+Deno.serve(withCors(async (req) => {
   if (req.method !== 'POST') return errorJson(405, 'method_not_allowed', 'Use POST.')
 
   const user = await userFromRequest(req)
@@ -36,4 +35,4 @@ Deno.serve(async (req) => {
     return errorJson(500, 'internal', 'Could not save the report. Please try again.')
   }
   return json({ report_id: data as string })
-})
+}))
