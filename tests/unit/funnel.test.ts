@@ -27,6 +27,12 @@ describe('free tool preview', () => {
     expect(p.hidden.clusters).toBe(s.keyword_clusters.length)
     expect(p.locked_titles).toEqual(s.product_ideas.slice(PREVIEW_IDEAS).map((i) => i.title))
     expect(p.score).toBe(s.meta.score)
+    expect(p.criteria.map((c) => c.key)).toEqual(Object.keys(s.score_criteria).sort((a, b) =>
+      ['search_demand_evidence', 'competition', 'product_differentiation', 'production_feasibility', 'keyword_relevance', 'audience_clarity'].indexOf(a)
+      - ['search_demand_evidence', 'competition', 'product_differentiation', 'production_feasibility', 'keyword_relevance', 'audience_clarity'].indexOf(b)))
+    expect(p.criteria.reduce((sum, c) => sum + c.weight, 0)).toBeCloseTo(1)
+    // Rationale text stays behind the gate.
+    for (const c of Object.values(s.score_criteria)) expect(JSON.stringify(p)).not.toContain(c.rationale)
   })
 
   it('never leaks gated fields (keywords lists, clusters, checklist)', () => {

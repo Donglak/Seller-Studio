@@ -102,6 +102,7 @@ Nhận xét:
 | D-44 | Trang pháp lý **bản nháp** `/terms`, `/privacy`, `/refunds` (Paddle cần khi duyệt website), nội dung trong `src/strings/legal.ts`, banner "Draft" bật bằng `LEGAL_DRAFT`. Thông tin pháp nhân + email hỗ trợ là placeholder trong `_shared/brand.ts`. **Cần luật sư rà soát trước launch.** Đề xuất refund: hoàn tiền 14 ngày cho lần thanh toán đầu; gia hạn hoàn trong 14 ngày nếu đã dùng ≤ 10 credit. |
 | D-45 | Góp ý beta qua `submit_feedback()` (tối đa 10/ngày/user), bảng `feedback` chỉ service role đọc. |
 | D-46 | Deploy: Cloudflare Pages (Git integration) cho frontend; workflow GitHub `deploy-supabase.yml` chạy tay (gõ "deploy", environment `production` có người duyệt) cho migration + Edge Functions; secret của function đặt bằng `supabase secrets set`, không lưu trong GitHub. `PAYMENT_PROVIDER=off` là công tắc tắt checkout khi có sự cố. Checklist: `docs/LAUNCH.md`. |
+| D-47 | Landing page thiết kế lại theo hướng **"Signal Lab"** (thiết bị đo tín hiệu thị trường): hero nền xanh đêm `#0E1A3A` + lưới mảnh, cobalt `#3D5AFE` cho hành động, xanh ngọc `#22D3B6` chỉ dành cho điểm số; font Sora (tiêu đề) + Inter. Free Tool là thanh lệnh quét; kết quả là bảng đo (gauge + 6 thanh tiêu chí — phần xem trước nay có điểm và trọng số từng tiêu chí, không có phần giải thích). Thêm chip ví dụ, CTA dính đáy trên mobile, dải tin cậy (thông tin thật), báo cáo mẫu (gắn nhãn dữ liệu minh họa), bảng Free vs Full, FAQ. Không dùng testimonial/số liệu bịa. |
 
 ## Việc còn treo
 - Luật sư rà soát trang pháp lý + chốt chính sách hoàn tiền (D-44).

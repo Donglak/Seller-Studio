@@ -98,7 +98,7 @@ docs/         BUSINESS_PLAN, PRODUCT_ARCHITECTURE, SRS, DATABASE, API_SPEC, AI_P
 - Client: `useSubscription`, `useCheckout`, `useBillingPortal` — `src/core/subscription/useSubscription.ts`.
 
 ## Funnel (Sprint 6)
-- Landing `src/pages/LandingPage.tsx` + `src/pages/landing/` (Free Tool worksheet, Turnstile, `freeToolApi.ts`); `/claim` saves the anonymous report after the magic link.
+- Landing `src/pages/LandingPage.tsx` + `src/pages/landing/` ("Signal Lab" design, D-47: scan console `FreeTool.tsx`, `Instruments.tsx` gauge/criteria bars, `SampleReport.tsx`, Turnstile, `freeToolApi.ts`, tokens in `landing.css`); `/claim` saves the anonymous report after the magic link. No fabricated testimonials or stats.
 - Functions `free-tool` (anonymous, synchronous, Turnstile + IP/day + daily cap), `free-tool-lead`, `claim-report`, `send-welcome`; shared code `_shared/funnel/`, `_shared/email/`, `_shared/research/generate.ts` (one AI research run, also used by research-generate).
 - Emails via `EmailProvider` (`EMAIL_PROVIDER` = resend | mailpit | console); templates in `_shared/email/templates.ts`. Brand name lives in `_shared/brand.ts`.
 - Upgrade nudges: `<UpgradePrompt reason>` from `src/core/subscription/UpgradePrompt.tsx`.

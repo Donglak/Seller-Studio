@@ -1,7 +1,7 @@
 // Free Tool (D-14) contracts + the partial preview shown before the email gate.
 // Shared by the Edge Functions and the React app (`@shared/...`): bare zod only.
 import { z } from 'zod'
-import { CATEGORIES, MARKETS, type StoredReport } from '../research/report.ts'
+import { CATEGORIES, clampScore, MARKETS, ScoreWeights, type Provenance, type ScoreCriterion, type StoredReport } from '../research/report.ts'
 
 /** Ideas shown in full before the email gate; the others show their title only (the hook, D-38). */
 export const PREVIEW_IDEAS = 1
@@ -30,6 +30,8 @@ export interface FreeToolPreview {
   score: number
   summary: string
   saturation: string
+  /** Score breakdown (scores + weights only; the written rationale stays in the full report). */
+  criteria: { key: ScoreCriterion; score: number; weight: number; provenance: Provenance }[]
   ideas: { title: string; description: string; format: string; difficulty: string; primary_keyword: string }[]
   /** Titles of the ideas behind the email gate — no description, keywords or format. */
   locked_titles: string[]
@@ -48,6 +50,12 @@ export function buildPreview(report: StoredReport): FreeToolPreview {
     score: report.meta.score,
     summary: report.market_overview.summary,
     saturation: report.competitor_analysis.saturation,
+    criteria: (Object.keys(ScoreWeights) as ScoreCriterion[]).map((key) => ({
+      key,
+      score: clampScore(report.score_criteria[key].score),
+      weight: ScoreWeights[key],
+      provenance: report.score_criteria[key].provenance,
+    })),
     ideas: report.product_ideas.slice(0, PREVIEW_IDEAS).map((i) => ({
       title: i.title, description: i.description, format: i.format, difficulty: i.difficulty, primary_keyword: i.primary_keyword,
     })),
