@@ -103,6 +103,12 @@ docs/         BUSINESS_PLAN, PRODUCT_ARCHITECTURE, SRS, DATABASE, API_SPEC, AI_P
 - Emails via `EmailProvider` (`EMAIL_PROVIDER` = resend | mailpit | console); templates in `_shared/email/templates.ts`. Brand name lives in `_shared/brand.ts`.
 - Upgrade nudges: `<UpgradePrompt reason>` from `src/core/subscription/UpgradePrompt.tsx`.
 
+## Launch (Sprint 8)
+- Go-live steps and owners: `docs/LAUNCH.md`. Production Supabase deploy = manual workflow `.github/workflows/deploy-supabase.yml`; frontend = Cloudflare Pages.
+- Legal drafts: `src/strings/legal.ts` (`LEGAL_DRAFT` flag) → `/terms`, `/privacy`, `/refunds`. Operator/support placeholders live in `_shared/brand.ts`.
+- `VITE_SITE_URL` drives robots.txt/sitemap.xml at build (unset ⇒ noindex). OG image: `node scripts/make-og-image.mjs`.
+- PostHog is cookieless (`persistence: 'memory'`). Beta feedback: `<FeedbackButton>` → `submit_feedback()`.
+
 ## Non-negotiable rules
 1. **Secrets never reach the browser.** Only `VITE_*` public values in frontend. AI, Paddle, Resend keys live in Edge Function secrets.
 2. **No AI calls from the browser.** All AI goes through the AI Gateway Edge Function.

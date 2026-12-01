@@ -65,6 +65,10 @@ export function RegisterPage() {
         {error && <FormMessage kind="error">{error}</FormMessage>}
         <Button type="submit" className="w-full" disabled={busy}>{busy ? t.auth.working : t.auth.registerCta}</Button>
         <p className="text-xs text-muted-foreground">{t.auth.freeNote}</p>
+        <p className="text-xs text-muted-foreground">
+          {t.legal.agree} <Link to="/terms" className="underline underline-offset-4">{t.legal.terms}</Link> {t.legal.and}{' '}
+          <Link to="/privacy" className="underline underline-offset-4">{t.legal.privacy}</Link>.
+        </p>
       </form>
     </AuthCard>
   )

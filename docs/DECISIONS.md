@@ -95,7 +95,16 @@ Nhận xét:
 | D-42 | Gói Research năm: **giữ nguyên** $79/năm, 60 credit/tháng cho beta dù trường hợp xấu nhất 20% (D-39). Chi phí tuyệt đối thấp (≤ ~$1.24/user/tháng); xem lại bằng `scripts/ai-cost-report.mjs` với số liệu thật sau beta. |
 | D-41 | E2E: Playwright 3 smoke flow (funnel, research, billing dev) chạy trên local stack với `supabase/functions/e2e.env` (AI fake, thanh toán dev, Turnstile test) — chạy local (`npm run test:e2e`) và là job CI thứ 3. |
 
+## Sprint 8
+| ID | Quyết định |
+|---|---|
+| D-43 | PostHog chạy **không cookie** (`persistence: 'memory'`, không ghi IP) ⇒ không cần banner đồng ý cookie. Khách ẩn danh không được nhận diện lại giữa các lần ghé; user đăng nhập vẫn identify bằng user id. |
+| D-44 | Trang pháp lý **bản nháp** `/terms`, `/privacy`, `/refunds` (Paddle cần khi duyệt website), nội dung trong `src/strings/legal.ts`, banner "Draft" bật bằng `LEGAL_DRAFT`. Thông tin pháp nhân + email hỗ trợ là placeholder trong `_shared/brand.ts`. **Cần luật sư rà soát trước launch.** Đề xuất refund: hoàn tiền 14 ngày cho lần thanh toán đầu; gia hạn hoàn trong 14 ngày nếu đã dùng ≤ 10 credit. |
+| D-45 | Góp ý beta qua `submit_feedback()` (tối đa 10/ngày/user), bảng `feedback` chỉ service role đọc. |
+| D-46 | Deploy: Cloudflare Pages (Git integration) cho frontend; workflow GitHub `deploy-supabase.yml` chạy tay (gõ "deploy", environment `production` có người duyệt) cho migration + Edge Functions; secret của function đặt bằng `supabase secrets set`, không lưu trong GitHub. `PAYMENT_PROVIDER=off` là công tắc tắt checkout khi có sự cố. Checklist: `docs/LAUNCH.md`. |
+
 ## Việc còn treo
+- Luật sư rà soát trang pháp lý + chốt chính sách hoàn tiền (D-44).
 - Tên thương hiệu thật + domain (D-11) — cũng chặn việc gửi email thật qua Resend (D-36).
 - Xác minh tài khoản Paddle (cá nhân/hộ kinh doanh Việt Nam, payout) — tài khoản đã có, bước "Verify your account" chưa làm (D-20, D-27).
 - Xem lại chi phí AI gói Research năm sau beta (D-42).

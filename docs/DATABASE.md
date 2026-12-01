@@ -23,6 +23,7 @@ Migrations: `supabase/migrations/`. Tests: `supabase/tests/database/`. Reference
 | Growth | `leads`, `user_events`, `waitlist_entries`, `recommendations` | | insert own events/waitlist |
 | Funnel | `anonymous_reports` | Free Tool runs: claim_token_hash, ip_hash (sha256 salt:ip, no raw IP), full report + ideas, email, claimed_by/claimed_report_id, expires 7 days; purged 7 days after expiry | none |
 | | `email_log` | (user_id, template) unique — transactional emails sent once | none |
+| Beta | `feedback` | message 3–2000 chars, page; written only via `submit_feedback()` | none (service role reads) |
 | System | `audit_logs` | | none |
 
 ## Functions
@@ -49,6 +50,7 @@ Migrations: `supabase/migrations/`. Tests: `supabase/tests/database/`. Reference
   - `free_tool_set_lead(token_hash, email) → id` — email gate; upserts `leads (source free_tool)`, links existing users. `claim_not_found` P0002.
   - `free_tool_claim(user, token_hash) → research_report_id` — copies report + ideas into the user's first workspace, no credits; idempotent per user; `already_claimed` P0009; logs `free_report_claimed`.
   - `free_tool_purge()` — daily pg_cron (`free-tool-purge`).
+- `submit_feedback(message, page?) → id` (authenticated) — max 10 per user per 24 h (`feedback_rate_limit` P0010).
 - `is_workspace_member(workspace) → bool` — RLS helper (security definer).
 - `handle_new_user()` trigger — profile, workspace, membership, wallet, signup credits, convert lead.
 

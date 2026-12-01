@@ -43,7 +43,7 @@ Cancel: `cancel_at_period_end`, access until `current_period_end` (Paddle sends 
 Edge Function secrets (`supabase/functions/.env` locally, `supabase secrets set` in production):
 | name | value |
 |---|---|
-| `PAYMENT_PROVIDER` | `paddle` (default) or `dev` (local only) |
+| `PAYMENT_PROVIDER` | `paddle` (default), `dev` (local only) or `off` (kill switch: no new checkouts, webhooks still processed) |
 | `DEV_WEBHOOK_SECRET` | random string, local only |
 | `PADDLE_ENVIRONMENT` | `sandbox` or `production` (API key prefix must match: `pdl_sdbx_` / `pdl_live_`) |
 | `PADDLE_API_KEY` | API key with customer.read/write, transaction.write, customer_portal_session.write |

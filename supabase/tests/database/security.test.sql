@@ -41,7 +41,7 @@ select ok(not exists (
 
 -- Service-only tables are not even readable by clients.
 select ok(not exists (
-  select 1 from unnest(array['payment_events','ai_usage_logs','leads','audit_logs','billing_customers','anonymous_reports','email_log']) t,
+  select 1 from unnest(array['payment_events','ai_usage_logs','leads','audit_logs','billing_customers','anonymous_reports','email_log','feedback']) t,
                 unnest(array['anon','authenticated']) r
    where has_table_privilege(r, ('public.' || t)::regclass, 'SELECT')), 'service-only tables are not client-readable');
 
@@ -53,7 +53,7 @@ select is(
 select is(
   (select string_agg(p.proname, ',' order by p.proname) from pg_proc p join pg_namespace n on n.oid = p.pronamespace
     where n.nspname = 'public' and p.prosecdef and has_function_privilege('authenticated', p.oid, 'EXECUTE')),
-  'is_workspace_member,join_waitlist,my_allows_deep,my_modules', 'authenticated definer functions = allowlist');
+  'is_workspace_member,join_waitlist,my_allows_deep,my_modules,submit_feedback', 'authenticated definer functions = allowlist');
 
 -- Every SECURITY DEFINER function pins search_path.
 select is(

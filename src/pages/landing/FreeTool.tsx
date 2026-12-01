@@ -1,5 +1,6 @@
 import { useRef, useState, type FormEvent } from 'react'
 import { LockIcon } from 'lucide-react'
+import { Link } from 'react-router'
 import { CATEGORIES, MARKETS } from '@shared/research/report'
 import type { FreeToolResponse } from '@shared/funnel/freeTool'
 import { t } from '@/strings/en'
@@ -162,7 +163,11 @@ function Preview({ result, onReset }: { result: FreeToolResponse; onReset: () =>
                 {gate.isPending ? f.gateSending : f.gateCta}
               </button>
             </div>
-            <p className="text-xs opacity-75">{f.gateBody}</p>
+            <p className="text-xs opacity-75">
+              {f.gateBody} {f.gateAgree}{' '}
+              <Link to="/terms" className="underline underline-offset-2">{t.legal.terms}</Link> {t.legal.and}{' '}
+              <Link to="/privacy" className="underline underline-offset-2">{t.legal.privacy}</Link>.
+            </p>
             {gate.error && <p role="alert" className="text-sm text-amber-200">{gate.error.message}</p>}
           </form>
         )}

@@ -85,7 +85,13 @@ export function LandingPage() {
       <footer className="border-t border-[var(--dot)]">
         <div className="mx-auto max-w-6xl px-5 py-8 text-sm text-[var(--pencil)] sm:px-8">
           <p className="max-w-2xl">{l.disclaimer}</p>
-          <p className="mt-3">© {new Date().getFullYear()} {BRAND.name}</p>
+          <nav className="mt-4 flex flex-wrap gap-x-5 gap-y-2" aria-label={t.legal.nav}>
+            <Link to="/terms" className="underline underline-offset-4">{t.legal.terms}</Link>
+            <Link to="/privacy" className="underline underline-offset-4">{t.legal.privacy}</Link>
+            <Link to="/refunds" className="underline underline-offset-4">{t.legal.refunds}</Link>
+            <Link to="/pricing" className="underline underline-offset-4">{l.pricing}</Link>
+          </nav>
+          <p className="mt-4">© {new Date().getFullYear()} {BRAND.name}</p>
         </div>
       </footer>
     </div>

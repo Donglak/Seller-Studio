@@ -5,4 +5,8 @@ export const BRAND = {
   name: 'Seller Studio',
   tagline: 'From product ideas to a profitable shop.',
   audience: 'for Etsy digital sellers',
+  // Set before launch (docs/LAUNCH.md). Shown in legal pages and emails.
+  legalName: '[Operator legal name]',
+  legalCountry: 'Vietnam',
+  supportEmail: 'support@example.com',
 } as const

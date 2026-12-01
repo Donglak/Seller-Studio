@@ -2,6 +2,7 @@ import { NavLink } from 'react-router'
 import { MODULES } from '@/core/modules/registry'
 import { useCreditBalance } from '@/core/credits/useCreditBalance'
 import { Badge } from '@/components/ui/badge'
+import { FeedbackButton } from '@/core/feedback/FeedbackButton'
 import { t } from '@/strings/en'
 
 const linkClass = ({ isActive }: { isActive: boolean }) =>
@@ -30,6 +31,10 @@ export function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
       <NavLink to="/billing" className={linkClass}>{t.nav.billing}</NavLink>
       <NavLink to="/pricing" className={linkClass}>{t.nav.pricing}</NavLink>
       <NavLink to="/settings" className={linkClass}>{t.nav.settings}</NavLink>
+      {/* Clicks inside the feedback sheet (a React portal) bubble here; keep the mobile menu open. */}
+      <div className="flex flex-col" onClick={(e) => e.stopPropagation()}>
+        <FeedbackButton className="px-2 font-normal" />
+      </div>
     </nav>
   )
 }

@@ -77,6 +77,11 @@ export function PricingPage() {
       </div>
       {checkout.error && <p role="alert" className="mt-4 text-sm text-destructive">{checkout.error.message}</p>}
       <p className="mt-6 text-xs text-muted-foreground">{t.pricing.secureNote}</p>
+      <nav className="mt-3 flex flex-wrap gap-4 text-xs" aria-label={t.legal.nav}>
+        <Link to="/terms" className="underline underline-offset-4">{t.legal.terms}</Link>
+        <Link to="/privacy" className="underline underline-offset-4">{t.legal.privacy}</Link>
+        <Link to="/refunds" className="underline underline-offset-4">{t.legal.refunds}</Link>
+      </nav>
     </div>
   )
 }

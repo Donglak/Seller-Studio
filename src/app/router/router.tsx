@@ -18,6 +18,10 @@ const DashboardPage = named(() => import('@/pages/DashboardPage'), 'DashboardPag
 const CreditsPage = named(() => import('@/pages/CreditsPage'), 'CreditsPage')
 const BillingPage = named(() => import('@/pages/BillingPage'), 'BillingPage')
 const ClaimPage = named(() => import('@/pages/ClaimPage'), 'ClaimPage')
+const NotFoundPage = named(() => import('@/pages/NotFoundPage'), 'NotFoundPage')
+const TermsPage = named(() => import('@/pages/LegalPage'), 'TermsPage')
+const PrivacyPage = named(() => import('@/pages/LegalPage'), 'PrivacyPage')
+const RefundsPage = named(() => import('@/pages/LegalPage'), 'RefundsPage')
 const SettingsPage = named(() => import('@/pages/SettingsPage'), 'SettingsPage')
 const ComingSoonPage = named(() => import('@/pages/ComingSoonPage'), 'ComingSoonPage')
 const ResearchPage = named(() => import('@/modules/research/ResearchPage'), 'ResearchPage')
@@ -30,6 +34,9 @@ const page = (C: LazyExoticComponent<ComponentType>) => (
 export const router = createBrowserRouter([
   { path: '/', element: <LandingPage /> },
   { path: '/pricing', element: page(PricingPage) },
+  { path: '/terms', element: page(TermsPage) },
+  { path: '/privacy', element: page(PrivacyPage) },
+  { path: '/refunds', element: page(RefundsPage) },
   {
     element: <GuestOnly />,
     children: [
@@ -57,4 +64,5 @@ export const router = createBrowserRouter([
       },
     ],
   },
+  { path: '*', element: page(NotFoundPage) },
 ])

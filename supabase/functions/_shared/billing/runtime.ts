@@ -32,6 +32,8 @@ export function paddleAdapter(db: SupabaseClient): PaddleAdapter | null {
 /** Adapter used for new checkouts (PAYMENT_PROVIDER). */
 export function checkoutAdapter(db: SupabaseClient): PaymentAdapter {
   const which = env('PAYMENT_PROVIDER') ?? 'paddle'
+  // Any other value (e.g. "off") disables new checkouts; webhooks keep working (incident kill switch).
+  if (which !== 'paddle' && which !== 'dev') throw new BillingError('not_configured', 'Checkout is disabled.')
   if (which === 'dev') {
     if (!devAllowed()) throw new BillingError('not_configured', 'Dev billing is disabled here.')
     return new DevAdapter(env('DEV_WEBHOOK_SECRET')!)

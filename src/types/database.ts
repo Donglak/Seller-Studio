@@ -165,6 +165,20 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"feedback": {
+                  Row: {
+                    "created_at": string,"id": string,"message": string,"page": string | null,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"id"?: string,"message": string,"page"?: string | null,"user_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"id"?: string,"message"?: string,"page"?: string | null,"user_id"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
                 },"leads": {
                   Row: {
                     "created_at": string,"email": string,"id": string,"source": string | null,"status": string,"user_id": string | null
@@ -511,6 +525,9 @@ isOneToOne: false
                            },
 "research_start_job":
 { Args: { "p_job": string }; Returns: boolean
+                           },
+"submit_feedback":
+{ Args: { "p_message": string,"p_page"?: string }; Returns: string
                            },
 "user_allows_deep":
 { Args: { "p_user": string }; Returns: boolean

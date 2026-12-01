@@ -21,6 +21,9 @@ export function initAnalytics(): void {
       capture_pageview: 'history_change', // SPA route changes
       person_profiles: 'identified_only',
       autocapture: false,                 // explicit events only — keeps the funnel clean
+      persistence: 'memory',              // no cookies/localStorage ⇒ no consent banner needed (D-43)
+      disable_session_recording: true,
+      ip: false,
     })
     ph = posthog
     if (pendingIdentity !== undefined) identifyUser(pendingIdentity)
