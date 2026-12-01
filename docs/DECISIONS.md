@@ -65,7 +65,17 @@ Nhận xét:
 | D-25 | Tag Etsy: giao diện chỉ copy keyword ≤ 20 ký tự (tối đa 13); keyword dài vẫn hiển thị (viền đứt) để người bán tự rút gọn. |
 | D-26 | Thứ tự ý tưởng lưu bằng cột `product_ideas.position` (trước đây sắp theo `created_at` nên bị đảo sau khi cập nhật). |
 
+## Sprint 5
+| ID | Quyết định |
+|---|---|
+| D-27 | Chủ dự án đã có tài khoản Paddle (2026-12-01, chưa xác minh, chưa có sản phẩm). Sprint 5 làm **cả provider `dev` lẫn adapter Paddle chạy trên Sandbox**; Paddle Live vẫn để Sprint 8 sau khi tài khoản được duyệt. Webhook local nhận qua Cloudflare quick tunnel. |
+| D-28 | Checkout Paddle: server tạo transaction (gắn `custom_data.user_id`) rồi client mở Paddle.js overlay theo `transactionId`. Bảng `billing_customers` (customer Paddle → user) làm đường dự phòng khi event không có `custom_data`. |
+| D-29 | Credit cấp theo chu kỳ tháng bằng một hàm duy nhất `credit_grant_for_user()` (webhook + pg_cron mỗi giờ), key `period:<user>:<plan>:<đầu chu kỳ>`. Gói năm nhận 60 credit/tháng; Free nhận lại 3 credit/tháng từ ngày đăng ký; `past_due` không được cấp mới. Đổi gói giữa chu kỳ ⇒ reset theo gói mới. |
+| D-30 | Mỗi user tối đa 1 subscription còn hiệu lực (trialing/active/past_due). Nâng/hạ gói trong app chưa làm (webhook đã xử lý đúng khi đổi gói). |
+| D-31 | Price ID Paddle nằm trong secret `PADDLE_PRICE_IDS` (khác nhau giữa Sandbox/Live), không ghi vào migration. Cột `plans.provider_price_id` không dùng. |
+| D-32 | Kiểm chứng Paddle Sandbox 2026-12-01: mua Research monthly + hủy qua cổng khách hàng (cancel_at_period_end), mua Founding Member bằng tài khoản thứ hai (150 credit). 26 webhook (gồm event không phải subscription, và `subscription.activated` đến trước `subscription.created`) đều xác minh chữ ký và xử lý đúng, 0 lỗi. Destination local đang nhận mọi event — chấp nhận được (lưu + bỏ qua); production chỉ cần `subscription.*` + `transaction.completed`. Paddle tự tính VAT theo nước người mua (VN: $9.99 + $1.11). |
+
 ## Việc còn treo
 - Tên thương hiệu thật + domain (D-11).
-- Xác minh Paddle cho cá nhân Việt Nam và thời điểm tích hợp (D-20, D-23).
+- Xác minh tài khoản Paddle (cá nhân/hộ kinh doanh Việt Nam, payout) — tài khoản đã có, bước "Verify your account" chưa làm (D-20, D-27).
 - Con số credit/giá sau khi đo chi phí AI (D-13).

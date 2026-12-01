@@ -13,7 +13,8 @@ Migrations: `supabase/migrations/`. Tests: `supabase/tests/database/`. Reference
 | Content | `projects` | hand-off object between modules | member all |
 | | `research_reports` | report_json, depth, score, prompt_version, model | member read |
 | | `product_ideas` | `is_saved` user-editable | member read, update is_saved |
-| Billing | `subscriptions` | provider ids, status, period, cancel_at_period_end | read own |
+| Billing | `subscriptions` | provider (`paddle`/`dev`/`internal`) ids, status, period, cancel_at_period_end, `last_event_at`; max one live (trialing/active/past_due) per user | read own |
+| | `billing_customers` | (provider, provider_customer_id) → user; written by create-checkout | none |
 | | `credit_wallets` | balance ≥ 0 | read own |
 | | `credit_transactions` | ledger: amount, balance_after, type, idempotency_key | read own |
 | | `payment_events` | unique (provider, event_id) for webhook idempotency | none |
@@ -36,8 +37,12 @@ Migrations: `supabase/migrations/`. Tests: `supabase/tests/database/`. Reference
   - `research_complete_job(job, report, score, prompt_version, model, ideas) → report_id` — idempotent; saves report + ideas, `research_completed` event.
   - `research_fail_job(job, error)` — idempotent; failed + refund (`job:<id>:refund`).
   - `research_fail_stale_jobs(user) → n` — fails + refunds jobs older than 10 minutes.
+- Billing (service role only):
+  - `billing_apply_event(payment_event_id, sub jsonb) → applied|duplicate|ignored|stale` — locks the `payment_events` row, skips processed/older events (`last_event_at`), upserts the subscription (user from existing row → `sub.user_id` → `billing_customers`), logs `purchase_completed` / `subscription_canceled`, grants credits, marks processed. Errors: `unknown_plan` P0005, `unknown_user` P0006.
+  - `credit_grant_for_user(user, now?) → balance|null` — grants the current monthly cycle: live active/trialing plan from `current_period_start` (yearly plans get monthly grants, never past `current_period_end`); past_due ⇒ nothing; no live plan ⇒ Free allowance monthly from sign-up (month 0 = signup grant).
+  - `credit_grant_due(now?) → n` — sweep over all wallets; scheduled hourly by pg_cron (`credit-grant-due`).
 - `is_workspace_member(workspace) → bool` — RLS helper (security definer).
 - `handle_new_user()` trigger — profile, workspace, membership, wallet, signup credits, convert lead.
 
 ## Idempotency keys
-`signup:<user>` · `job:<job_id>` · `job:<job_id>:refund` · `period:<subscription_id>:<yyyy-mm>` · `admin:<audit_id>`
+`signup:<user>` · `job:<job_id>` · `job:<job_id>:refund` · `period:<user>:<plan_code>:<cycle start ISO UTC>` (shared by webhook + cron; plan change ⇒ new key) · `admin:<audit_id>`

@@ -16,6 +16,7 @@ const ResetPasswordPage = named(() => import('@/pages/auth/ResetPasswordPage'), 
 const PricingPage = named(() => import('@/pages/PricingPage'), 'PricingPage')
 const DashboardPage = named(() => import('@/pages/DashboardPage'), 'DashboardPage')
 const CreditsPage = named(() => import('@/pages/CreditsPage'), 'CreditsPage')
+const BillingPage = named(() => import('@/pages/BillingPage'), 'BillingPage')
 const SettingsPage = named(() => import('@/pages/SettingsPage'), 'SettingsPage')
 const ComingSoonPage = named(() => import('@/pages/ComingSoonPage'), 'ComingSoonPage')
 const ResearchPage = named(() => import('@/modules/research/ResearchPage'), 'ResearchPage')
@@ -45,6 +46,7 @@ export const router = createBrowserRouter([
         children: [
           { path: '/dashboard', element: <DashboardPage /> },
           { path: '/credits', element: <CreditsPage /> },
+          { path: '/billing', element: <BillingPage /> },
           { path: '/settings', element: <SettingsPage /> },
           { path: '/apps/research', element: <ResearchPage /> },
           { path: '/apps/research/reports/:reportId', element: <ReportPage /> },

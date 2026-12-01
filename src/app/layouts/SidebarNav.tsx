@@ -27,6 +27,7 @@ export function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
       ))}
 
       <div className="mt-4 border-t pt-4" />
+      <NavLink to="/billing" className={linkClass}>{t.nav.billing}</NavLink>
       <NavLink to="/pricing" className={linkClass}>{t.nav.pricing}</NavLink>
       <NavLink to="/settings" className={linkClass}>{t.nav.settings}</NavLink>
     </nav>

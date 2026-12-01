@@ -77,6 +77,20 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"billing_customers": {
+                  Row: {
+                    "created_at": string,"provider": string,"provider_customer_id": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"provider": string,"provider_customer_id": string,"user_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"provider"?: string,"provider_customer_id"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
                 },"credit_transactions": {
                   Row: {
                     "amount": number,"balance_after": number,"created_at": string,"description": string | null,"id": string,"idempotency_key": string,"reference_id": string | null,"transaction_type": string,"wallet_id": string
@@ -301,14 +315,14 @@ isOneToOne: false
                   ]
                 },"subscriptions": {
                   Row: {
-                    "cancel_at_period_end": boolean,"created_at": string,"current_period_end": string | null,"current_period_start": string | null,"id": string,"plan_id": string,"provider": string,"provider_customer_id": string | null,"provider_subscription_id": string | null,"status": string,"updated_at": string,"user_id": string
+                    "cancel_at_period_end": boolean,"created_at": string,"current_period_end": string | null,"current_period_start": string | null,"id": string,"last_event_at": string | null,"plan_id": string,"provider": string,"provider_customer_id": string | null,"provider_subscription_id": string | null,"status": string,"updated_at": string,"user_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "cancel_at_period_end"?: boolean,"created_at"?: string,"current_period_end"?: string | null,"current_period_start"?: string | null,"id"?: string,"plan_id": string,"provider": string,"provider_customer_id"?: string | null,"provider_subscription_id"?: string | null,"status": string,"updated_at"?: string,"user_id": string
+                    "cancel_at_period_end"?: boolean,"created_at"?: string,"current_period_end"?: string | null,"current_period_start"?: string | null,"id"?: string,"last_event_at"?: string | null,"plan_id": string,"provider": string,"provider_customer_id"?: string | null,"provider_subscription_id"?: string | null,"status": string,"updated_at"?: string,"user_id": string
                   }
                   Update: {
-                    "cancel_at_period_end"?: boolean,"created_at"?: string,"current_period_end"?: string | null,"current_period_start"?: string | null,"id"?: string,"plan_id"?: string,"provider"?: string,"provider_customer_id"?: string | null,"provider_subscription_id"?: string | null,"status"?: string,"updated_at"?: string,"user_id"?: string
+                    "cancel_at_period_end"?: boolean,"created_at"?: string,"current_period_end"?: string | null,"current_period_start"?: string | null,"id"?: string,"last_event_at"?: string | null,"plan_id"?: string,"provider"?: string,"provider_customer_id"?: string | null,"provider_subscription_id"?: string | null,"status"?: string,"updated_at"?: string,"user_id"?: string
                   }
                   Relationships: [
                     {
@@ -393,8 +407,20 @@ isOneToOne: false
             [_ in never]: never
           }
           Functions: {
-            "credit_apply":
+            "billing_apply_event":
+{ Args: { "p_event": string,"p_sub": Json }; Returns: string
+                           },
+"credit_apply":
 { Args: { "p_amount": number,"p_desc"?: string,"p_key": string,"p_ref"?: string,"p_type": string,"p_user": string }; Returns: number
+                           },
+"credit_cycle_start":
+{ Args: { "p_anchor": string,"p_now": string }; Returns: string
+                           },
+"credit_grant_due":
+{ Args: { "p_now"?: string }; Returns: number
+                           },
+"credit_grant_for_user":
+{ Args: { "p_now"?: string,"p_user": string }; Returns: number
                            },
 "credit_reset_period":
 { Args: { "p_allowance": number,"p_key": string,"p_user": string }; Returns: number

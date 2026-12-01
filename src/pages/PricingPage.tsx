@@ -1,17 +1,28 @@
 import { useEffect } from 'react'
-import { Link } from 'react-router'
+import { Link, useNavigate } from 'react-router'
 import { useQuery } from '@tanstack/react-query'
 import { supabase } from '@/lib/supabase'
 import { useAuth } from '@/core/auth/AuthProvider'
 import { trackOncePerSession } from '@/core/analytics/analytics'
 import { BRAND } from '@/config/brand'
+import { isLive, useCheckout, useSubscription } from '@/core/subscription/useSubscription'
+import { SELLABLE_PLANS, type SellablePlan } from '@shared/billing/types'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card'
 import { t } from '@/strings/en'
 
-// Read-only plan list from the catalog (active plans only, D-12). Checkout arrives in Sprint 5.
+const isSellable = (code: string): code is SellablePlan => (SELLABLE_PLANS as readonly string[]).includes(code)
+
+// Plan list from the catalog (active plans only, D-12) with checkout through the PaymentAdapter.
 export function PricingPage() {
   const { user } = useAuth()
+  const navigate = useNavigate()
+  const sub = useSubscription()
+  const checkout = useCheckout()
+  const currentCode = isLive(sub.data?.status) ? sub.data?.plans?.code : undefined
+
+  const buy = (code: SellablePlan) =>
+    checkout.mutate(code, { onSuccess: (r) => { if (r === 'completed') void navigate('/billing?checkout=success') } })
   const plans = useQuery({
     queryKey: ['plans'],
     queryFn: async () => {
@@ -49,13 +60,23 @@ export function PricingPage() {
             <CardFooter>
               {p.code === 'free' ? (
                 <Button asChild variant="outline" className="w-full"><Link to={user ? '/dashboard' : '/register'}>{user ? t.nav.dashboard : t.landing.cta}</Link></Button>
-              ) : (
-                <Button className="w-full" disabled>{t.pricing.checkoutSoon}</Button>
-              )}
+              ) : !user ? (
+                <Button asChild className="w-full"><Link to="/register">{t.pricing.signInToBuy}</Link></Button>
+              ) : currentCode === p.code ? (
+                <Button className="w-full" variant="secondary" disabled>{t.pricing.current}</Button>
+              ) : currentCode ? (
+                <Button asChild variant="outline" className="w-full"><Link to="/billing">{t.pricing.manage}</Link></Button>
+              ) : isSellable(p.code) ? (
+                <Button className="w-full" disabled={checkout.isPending} onClick={() => buy(p.code as SellablePlan)}>
+                  {checkout.isPending && checkout.variables === p.code ? t.pricing.working : t.pricing.buy}
+                </Button>
+              ) : null}
             </CardFooter>
           </Card>
         ))}
       </div>
+      {checkout.error && <p role="alert" className="mt-4 text-sm text-destructive">{checkout.error.message}</p>}
+      <p className="mt-6 text-xs text-muted-foreground">{t.pricing.secureNote}</p>
     </div>
   )
 }

@@ -7,9 +7,9 @@ Simple reads (profile, workspaces, reports, credits, plans) go through supabase-
 | `research-generate` | POST | JWT | Validate input, check entitlement (deep needs `allows_deep`), reserve credits, create `ai_jobs`, process in background |
 | `free-tool` | POST | anonymous + Turnstile | One Lite run per IP/day, returns partial report + claim token |
 | `claim-report` | POST | JWT | Attach anonymous report to the new user's workspace |
-| `create-checkout` | POST | JWT | `PaymentAdapter.createCheckout(planCode)` → checkout URL |
-| `payment-webhook` | POST | Paddle signature | Idempotent event processing → subscriptions + credit reset |
-| `billing-portal` | POST | JWT | Customer portal URL |
+| `create-checkout` | POST | JWT | `{ plan_code }` → Paddle: `{ provider:'paddle', transaction_id }` (client opens Paddle.js); dev: `{ provider:'dev', status }`. 409 `already_subscribed` if a live plan exists |
+| `payment-webhook` | POST | provider signature (`verify_jwt=false`) | Idempotent event processing → subscriptions + credits. 200 `{status}`; 401 bad signature; 500 ⇒ provider retries |
+| `billing-portal` | POST | JWT | `{ url }` of Paddle customer portal; 400 `not_supported` for dev; 404 `no_subscription` |
 
 ## research-generate
 Request:

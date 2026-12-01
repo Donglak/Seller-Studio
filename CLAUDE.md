@@ -38,6 +38,7 @@ npm run db:types     # regenerate src/types/database.ts after every migration (s
 npm run typecheck:functions     # tsc over supabase/functions (no local Deno needed)
 supabase functions serve --env-file <file with AI_PROVIDER=fake>   # E2E without API cost
 supabase functions serve        # run Edge Functions locally
+node scripts/dev-billing.mjs <renew|cancel|past_due|end|replay> <email>   # dev-provider lifecycle events (local)
 ```
 Local auth emails (verify, magic link, reset) land in Mailpit: http://127.0.0.1:54324 (API: `/api/v1/messages`).
 Local test account: `tests/e2e/fixtures.ts` — never use it outside the local stack.
@@ -88,14 +89,19 @@ docs/         BUSINESS_PLAN, PRODUCT_ARCHITECTURE, SRS, DATABASE, API_SPEC, AI_P
 - Error responses: `{ error: { code, message } }` with user-safe messages (`_shared/http.ts`).
 - Changing the prompt ⇒ new file `prompt.vN.ts` + bump `PROMPT_VERSION`; never edit a shipped prompt version in place.
 
+## Billing (Sprint 5)
+- See `docs/BILLING.md`. Adapters in `supabase/functions/_shared/billing/` (`dev` local-only, `paddle` sandbox/live); functions `create-checkout`, `payment-webhook` (`verify_jwt=false`), `billing-portal`.
+- Subscription state changes only via SQL `billing_apply_event()`; credits per cycle only via `credit_grant_for_user()` (webhook + hourly pg_cron).
+- Client: `useSubscription`, `useCheckout`, `useBillingPortal` — `src/core/subscription/useSubscription.ts`.
+
 ## Non-negotiable rules
 1. **Secrets never reach the browser.** Only `VITE_*` public values in frontend. AI, Paddle, Resend keys live in Edge Function secrets.
 2. **No AI calls from the browser.** All AI goes through the AI Gateway Edge Function.
 3. **RLS on every table.** New table ⇒ enable RLS + policies + pgTAP test in the same migration PR.
 4. **Clients never write billing/credit state.** `subscriptions`, `credit_*`, `payment_events`, `ai_jobs`, `research_reports` are written only by Edge Functions with the service role.
-5. **Credits change only via `public.credit_apply()` / `credit_reset_period()`** with a unique `idempotency_key` (e.g. `job:<id>`, `job:<id>:refund`, `period:<sub>:<yyyy-mm>`). Flow: reserve on job create → keep on success → refund on failure. Never negative.
+5. **Credits change only via `public.credit_apply()` / `credit_reset_period()`** with a unique `idempotency_key` (e.g. `job:<id>`, `job:<id>:refund`, `period:<user>:<plan>:<cycle start>`). Flow: reserve on job create → keep on success → refund on failure. Never negative.
 6. **Webhooks are idempotent**: insert into `payment_events (provider, event_id)` first; skip duplicates. Verify signatures.
-7. **Payment provider behind `PaymentAdapter`** — no Paddle-specific types outside `core/subscription/providers/paddle`.
+7. **Payment provider behind `PaymentAdapter`** — no Paddle-specific code outside `supabase/functions/_shared/billing/paddle.ts` (server) and `src/core/subscription/providers/paddle` (client).
 8. **Validate all input** with Zod at the Edge Function boundary; validate AI JSON output against a Zod schema before saving.
 9. **Never delete billing history**; cancellations keep access until `current_period_end`.
 10. Private files use signed URLs, never public buckets.
