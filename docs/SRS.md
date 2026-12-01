@@ -54,6 +54,7 @@ Score weights: search demand evidence 25% · competition 20% · differentiation 
 
 ## FR-006 Free Tool (funnel)
 Anonymous Lite run (M) · Turnstile + 1 run/IP/day (M) · partial result (2 ideas) (M) · email gate → magic link → report claimed into new workspace (M) · lead stored (M).
+Implemented Sprint 6: synchronous run (~20 s) with a global daily cap; IPs stored only as salted hashes; trademark/policy risks are never gated; welcome email sent once on the first verified visit (`send-welcome`); upgrade prompts on low Free balance, locked Deep and insufficient credits.
 
 ## FR-007 Module registry & waitlist
 Sidebar always lists 6 apps (M) · planned apps show preview + waitlist, never fake functionality (M).

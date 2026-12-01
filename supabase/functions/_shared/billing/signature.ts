@@ -1,18 +1,9 @@
 // HMAC-SHA256 signatures over `${ts}:${rawBody}` (Paddle's scheme; the dev provider reuses it).
 // Web Crypto only, so it runs in Deno and in Node/Vitest.
 
-const enc = new TextEncoder()
+import { hmacSha256Hex } from '../crypto.ts'
 
-export async function hmacSha256Hex(secret: string, message: string): Promise<string> {
-  const key = await crypto.subtle.importKey('raw', enc.encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign'])
-  const sig = await crypto.subtle.sign('HMAC', key, enc.encode(message))
-  return [...new Uint8Array(sig)].map((b) => b.toString(16).padStart(2, '0')).join('')
-}
-
-export async function sha256Hex(message: string): Promise<string> {
-  const digest = await crypto.subtle.digest('SHA-256', enc.encode(message))
-  return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, '0')).join('')
-}
+export { hmacSha256Hex, sha256Hex } from '../crypto.ts'
 
 function timingSafeEqual(a: string, b: string): boolean {
   if (a.length !== b.length) return false

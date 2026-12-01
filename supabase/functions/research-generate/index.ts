@@ -3,21 +3,12 @@
 // The AI call runs in the background (EdgeRuntime.waitUntil); the client watches ai_jobs via Realtime.
 import { corsHeaders, errorJson, json } from '../_shared/http.ts'
 import { adminClient, userFromRequest } from '../_shared/supabase.ts'
-import { AiError, AnthropicProvider, FakeProvider, type AiProvider } from '../_shared/ai/gateway.ts'
-import { TASKS, type AiTask } from '../_shared/ai/models.ts'
-import {
-  CREDIT_COST, PROMPT_VERSION, ReportAi, ResearchInput, normalizeReport, scoreFromCriteria, type StoredReport,
-} from '../_shared/research/report.ts'
-import { collectEvidence } from '../_shared/research/dataSources.ts'
-import { buildUserPromptV2, SYSTEM_PROMPT_V2 } from '../_shared/research/prompt.v2.ts'
+import { AiError, type AiProvider } from '../_shared/ai/gateway.ts'
+import { aiProviderFromEnv } from '../_shared/ai/fromEnv.ts'
+import type { AiTask } from '../_shared/ai/models.ts'
+import { CREDIT_COST, PROMPT_VERSION, ResearchInput } from '../_shared/research/report.ts'
+import { generateReport } from '../_shared/research/generate.ts'
 import { trademarkWarnings } from '../_shared/research/trademarks.ts'
-import { fakeResearchReport } from '../_shared/research/fixture.ts'
-
-function provider(): AiProvider | null {
-  if (Deno.env.get('AI_PROVIDER') === 'fake') return new FakeProvider(fakeResearchReport)
-  const key = Deno.env.get('ANTHROPIC_API_KEY')
-  return key ? new AnthropicProvider(key) : null
-}
 
 const PG_ERRORS: Record<string, [number, string, string]> = {
   insufficient_credits: [402, 'insufficient_credits', 'Not enough credits for this report.'],
@@ -47,7 +38,7 @@ Deno.serve(async (req) => {
   const input = parsed.data
   const task: AiTask = input.depth === 'deep' ? 'research.deep' : 'research.lite'
 
-  const ai = provider()
+  const ai = aiProviderFromEnv()
   if (!ai) return errorJson(503, 'not_configured', 'Research is temporarily unavailable.')
 
   const db = adminClient()
@@ -108,7 +99,6 @@ async function runJob(args: {
 }): Promise<void> {
   const { jobId, userId, task, input, warnings, ai } = args
   const db = adminClient()
-  const cfg = TASKS[task]
 
   const logUsage = (u: { model: string; input_tokens: number; output_tokens: number; costUsd: number }, latencyMs: number | null) =>
     db.from('ai_usage_logs').insert({
@@ -120,34 +110,8 @@ async function runJob(args: {
   try {
     await db.rpc('research_start_job', { p_job: jobId })
 
-    const evidence = await collectEvidence(input)
-    const result = await ai.generate(task, {
-      system: SYSTEM_PROMPT_V2,
-      user: buildUserPromptV2(input, evidence, input.depth),
-      schema: ReportAi,
-    })
+    const { stored, score, ideas, result } = await generateReport(ai, task, input, warnings)
     await logUsage({ model: result.model, ...result.usage, costUsd: result.costUsd }, result.latencyMs)
-
-    const report = normalizeReport(result.data, cfg.maxIdeas)
-    const score = scoreFromCriteria(report.score_criteria)
-    const stored: StoredReport = {
-      ...report,
-      meta: {
-        keyword: input.keyword,
-        category: input.category,
-        target_market: input.target_market,
-        depth: input.depth,
-        score,
-        warnings,
-        data_sources: evidence.map((e) => e.source),
-        prompt_version: PROMPT_VERSION,
-        model: result.model,
-        generated_at: new Date().toISOString(),
-      },
-    }
-    const ideas = report.product_ideas.map((i) => ({
-      title: i.title, keyword: i.primary_keyword, niche: input.category, score, data: i,
-    }))
 
     const { error } = await db.rpc('research_complete_job', {
       p_job: jobId, p_report: stored, p_score: score, p_prompt_version: PROMPT_VERSION, p_model: result.model, p_ideas: ideas,

@@ -8,12 +8,14 @@ import { Button } from '@/components/ui/button'
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet'
 import { SidebarNav } from '@/app/layouts/SidebarNav'
 import { PageLoader } from '@/app/layouts/PageLoader'
+import { useWelcomeEmail } from '@/core/onboarding/useWelcomeEmail'
 import { t } from '@/strings/en'
 
 export function AppLayout() {
   const navigate = useNavigate()
   const queryClient = useQueryClient()
   const [mobileOpen, setMobileOpen] = useState(false)
+  useWelcomeEmail()
 
   async function signOut() {
     await supabase.auth.signOut()

@@ -4,6 +4,8 @@ import { useAuth } from '@/core/auth/AuthProvider'
 import { useCreditBalance } from '@/core/credits/useCreditBalance'
 import { useCurrentWorkspace } from '@/core/workspace/useWorkspace'
 import { trackOncePerSession } from '@/core/analytics/analytics'
+import { isLive, useSubscription } from '@/core/subscription/useSubscription'
+import { UpgradePrompt } from '@/core/subscription/UpgradePrompt'
 import { useResearchHistory, useSavedIdeas } from '@/modules/research/api'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
@@ -15,7 +17,9 @@ export function DashboardPage() {
   const workspace = useCurrentWorkspace()
   const history = useResearchHistory(5)
   const saved = useSavedIdeas(5)
+  const subscription = useSubscription()
   const d = t.dashboard
+  const lowOnFree = subscription.isSuccess && !isLive(subscription.data?.status) && credits.isSuccess && credits.data <= 1
 
   useEffect(() => {
     if (user) trackOncePerSession('dashboard_viewed', {}, user.id)
@@ -37,6 +41,8 @@ export function DashboardPage() {
         <h1 className="text-2xl font-semibold">{d.welcome}</h1>
         <p className="text-sm text-muted-foreground">{workspace.data?.name ?? '…'} · {user?.email}</p>
       </div>
+
+      {lowOnFree && <UpgradePrompt reason="low_credits" />}
 
       <div className="grid gap-4 md:grid-cols-3">
         <Card>

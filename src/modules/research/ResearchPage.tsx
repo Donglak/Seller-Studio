@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router'
 import { RequireModule } from '@/core/entitlements/useEntitlements'
 import { useCurrentWorkspace } from '@/core/workspace/useWorkspace'
 import { useCreditBalance } from '@/core/credits/useCreditBalance'
+import { UpgradePrompt } from '@/core/subscription/UpgradePrompt'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
@@ -115,12 +116,12 @@ function ResearchWorkspace() {
                           <span className="font-medium">{r.depths[d].name}</span>{' '}
                           <Badge variant="secondary">{CREDIT_COST[d]} {CREDIT_COST[d] === 1 ? r.credit : r.credits}</Badge>
                           <span className="block text-muted-foreground">{r.depths[d].desc}</span>
-                          {locked && <Link to="/pricing" className="text-xs underline underline-offset-4">{r.deepLocked}</Link>}
                         </span>
                       </label>
                     )
                   })}
                 </div>
+                {allowsDeep.isSuccess && !allowsDeep.data && <UpgradePrompt reason="deep_locked" compact />}
               </fieldset>
 
               <div className="space-y-2">
@@ -143,6 +144,9 @@ function ResearchWorkspace() {
                 </FormMessage>
               )}
               {notEnough && <FormMessage kind="error">{r.notEnough}</FormMessage>}
+              {(notEnough || (start.error instanceof ResearchApiError && start.error.code === 'insufficient_credits')) && (
+                <UpgradePrompt reason="out_of_credits" />
+              )}
 
               <div className="flex flex-wrap items-center gap-3">
                 <Button type="submit" disabled={start.isPending || !workspace.data || keyword.trim().length < 2 || notEnough}>

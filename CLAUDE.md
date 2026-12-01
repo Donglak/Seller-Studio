@@ -94,6 +94,12 @@ docs/         BUSINESS_PLAN, PRODUCT_ARCHITECTURE, SRS, DATABASE, API_SPEC, AI_P
 - Subscription state changes only via SQL `billing_apply_event()`; credits per cycle only via `credit_grant_for_user()` (webhook + hourly pg_cron).
 - Client: `useSubscription`, `useCheckout`, `useBillingPortal` — `src/core/subscription/useSubscription.ts`.
 
+## Funnel (Sprint 6)
+- Landing `src/pages/LandingPage.tsx` + `src/pages/landing/` (Free Tool worksheet, Turnstile, `freeToolApi.ts`); `/claim` saves the anonymous report after the magic link.
+- Functions `free-tool` (anonymous, synchronous, Turnstile + IP/day + daily cap), `free-tool-lead`, `claim-report`, `send-welcome`; shared code `_shared/funnel/`, `_shared/email/`, `_shared/research/generate.ts` (one AI research run, also used by research-generate).
+- Emails via `EmailProvider` (`EMAIL_PROVIDER` = resend | mailpit | console); templates in `_shared/email/templates.ts`. Brand name lives in `_shared/brand.ts`.
+- Upgrade nudges: `<UpgradePrompt reason>` from `src/core/subscription/UpgradePrompt.tsx`.
+
 ## Non-negotiable rules
 1. **Secrets never reach the browser.** Only `VITE_*` public values in frontend. AI, Paddle, Resend keys live in Edge Function secrets.
 2. **No AI calls from the browser.** All AI goes through the AI Gateway Edge Function.

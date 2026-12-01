@@ -21,6 +21,8 @@ Migrations: `supabase/migrations/`. Tests: `supabase/tests/database/`. Reference
 | AI | `ai_jobs` | queued/processing/completed/failed; in Realtime publication | read own |
 | | `ai_usage_logs` | tokens, cost_usd, latency | none |
 | Growth | `leads`, `user_events`, `waitlist_entries`, `recommendations` | | insert own events/waitlist |
+| Funnel | `anonymous_reports` | Free Tool runs: claim_token_hash, ip_hash (sha256 salt:ip, no raw IP), full report + ideas, email, claimed_by/claimed_report_id, expires 7 days; purged 7 days after expiry | none |
+| | `email_log` | (user_id, template) unique — transactional emails sent once | none |
 | System | `audit_logs` | | none |
 
 ## Functions
@@ -41,6 +43,12 @@ Migrations: `supabase/migrations/`. Tests: `supabase/tests/database/`. Reference
   - `billing_apply_event(payment_event_id, sub jsonb) → applied|duplicate|ignored|stale` — locks the `payment_events` row, skips processed/older events (`last_event_at`), upserts the subscription (user from existing row → `sub.user_id` → `billing_customers`), logs `purchase_completed` / `subscription_canceled`, grants credits, marks processed. Errors: `unknown_plan` P0005, `unknown_user` P0006.
   - `credit_grant_for_user(user, now?) → balance|null` — grants the current monthly cycle: live active/trialing plan from `current_period_start` (yearly plans get monthly grants, never past `current_period_end`); past_due ⇒ nothing; no live plan ⇒ Free allowance monthly from sign-up (month 0 = signup grant).
   - `credit_grant_due(now?) → n` — sweep over all wallets; scheduled hourly by pg_cron (`credit-grant-due`).
+- Funnel (service role only):
+  - `free_tool_start(ip_hash, token_hash, keyword, category, market, per_ip=1, daily_cap=300) → id` — advisory-locked limit checks; failed runs don't count. Errors `free_tool_ip_limit` P0007, `free_tool_daily_cap` P0008.
+  - `free_tool_complete(id, report, ideas, score, prompt_version, model)` / `free_tool_fail(id, error)`.
+  - `free_tool_set_lead(token_hash, email) → id` — email gate; upserts `leads (source free_tool)`, links existing users. `claim_not_found` P0002.
+  - `free_tool_claim(user, token_hash) → research_report_id` — copies report + ideas into the user's first workspace, no credits; idempotent per user; `already_claimed` P0009; logs `free_report_claimed`.
+  - `free_tool_purge()` — daily pg_cron (`free-tool-purge`).
 - `is_workspace_member(workspace) → bool` — RLS helper (security definer).
 - `handle_new_user()` trigger — profile, workspace, membership, wallet, signup credits, convert lead.
 

@@ -49,6 +49,7 @@ Quy ước: thêm quyết định mới ở cuối, không sửa quyết định
 
 | 2026-11-30 | Research Deep (cùng keyword) | claude-sonnet-5-5 | 2,863 / 5,589 | $0.0616 | 45 s (47 s end-to-end) |
 | 2026-11-30 | Research Lite, prompt **v2** ("wedding seating chart template") | claude-haiku-5-5 | 3,092 / 4,035 | $0.0023 | 23 s |
+| 2026-12-01 | **Free Tool** (ẩn danh, Lite v2, "kindergarten sight word worksheets") | claude-haiku-5-5 | 3,094 / 3,594 | $0.0021 | 18.3 s (18.8 s end-to-end) |
 
 Nhận xét:
 - Lite: 1 credit ≈ $0.0015. Deep: 3 credit ≈ $0.062 (≈ $0.02/credit).
@@ -56,6 +57,7 @@ Nhận xét:
 - Chất lượng: không bịa số liệu, provenance đúng (không có dữ liệu → không có "verified"), ý tưởng cụ thể, có cảnh báo bản quyền/chính sách. Deep cho 8 ý tưởng, 6 phân khúc, 7 cụm keyword, checklist 9 bước.
 - Lỗi nhỏ ở v1 (Lite): tiêu chí "competition" gắn "unavailable" nhưng vẫn có điểm 40 → sửa ở prompt v2.
 - Lỗi phát hiện khi test UI Sprint 4: phần lớn keyword v1 dài 21–30 ký tự, vượt giới hạn tag Etsy (20) → prompt v2 thêm luật ≤ 20 ký tự, 8–13 keyword/ý tưởng.
+- Free Tool: trần 300 lượt/ngày ⇒ tối đa ≈ $0.63/ngày (~$19/tháng) chi phí AI nếu bị dùng hết; thực tế phụ thuộc traffic. Xem trước có điểm 56.5, 2 ý tưởng cụ thể, cảnh báo bản quyền (Dolch/Fry), keyword ≤ 20 ký tự; không lộ dữ liệu bị khóa.
 - **Prompt v2 đã kiểm chứng**: chỉ 1/47 keyword > 20 ký tự (21 ký tự); tiêu chí không có dữ liệu = 50 + "unavailable". Lite v2 tốn hơn v1 (~$0.0023, nhiều keyword hơn) — vẫn không đáng kể.
 
 ## Sprint 4
@@ -75,7 +77,16 @@ Nhận xét:
 | D-31 | Price ID Paddle nằm trong secret `PADDLE_PRICE_IDS` (khác nhau giữa Sandbox/Live), không ghi vào migration. Cột `plans.provider_price_id` không dùng. |
 | D-32 | Kiểm chứng Paddle Sandbox 2026-12-01: mua Research monthly + hủy qua cổng khách hàng (cancel_at_period_end), mua Founding Member bằng tài khoản thứ hai (150 credit). 26 webhook (gồm event không phải subscription, và `subscription.activated` đến trước `subscription.created`) đều xác minh chữ ký và xử lý đúng, 0 lỗi. Destination local đang nhận mọi event — chấp nhận được (lưu + bỏ qua); production chỉ cần `subscription.*` + `transaction.completed`. Paddle tự tính VAT theo nước người mua (VN: $9.99 + $1.11). |
 
+## Sprint 6
+| ID | Quyết định |
+|---|---|
+| D-33 | Free Tool chạy **đồng bộ** (~20 s, không dùng ai_jobs/Realtime vì khách chưa có tài khoản). Giới hạn: Turnstile + 1 lần/IP/24h (lượt lỗi không tính) + trần toàn hệ thống 300 lượt/24h (`FREE_TOOL_DAILY_CAP`). IP chỉ lưu dạng sha256(salt:ip). Báo cáo ẩn danh hết hạn sau 7 ngày, xóa sau 14 ngày nếu không ai nhận. |
+| D-34 | Xem trước trước email gate: điểm + tóm tắt + 2 ý tưởng + số mục bị ẩn; cảnh báo trademark/chính sách luôn hiển thị (D-19). Báo cáo đầy đủ chỉ lưu server, gắn với claim token (lưu hash). |
+| D-35 | Email gate dùng magic link của Supabase Auth (`signInWithOtp`, `emailRedirectTo=/claim?token=…`); claim chép báo cáo vào workspace, không trừ credit. Chỉ gửi email giao dịch, không newsletter (marketing email là R1.1). |
+| D-36 | Welcome email gửi khi user đã xác minh vào app lần đầu (`send-welcome`, chống gửi trùng bằng `email_log`). `EmailProvider`: `resend` (production, cần domain đã xác minh — chờ D-11), `mailpit` (local), `console`. Turnstile local dùng test key công khai của Cloudflare; key thật trước launch. |
+| D-37 | Gợi ý nâng cấp R1.0 theo luật đơn giản: Free còn ≤ 1 credit (dashboard), Deep bị khóa, thiếu credit — ghi `upgrade_prompt_viewed/clicked`. Upsell theo hành vi để R1.1. |
+
 ## Việc còn treo
-- Tên thương hiệu thật + domain (D-11).
+- Tên thương hiệu thật + domain (D-11) — cũng chặn việc gửi email thật qua Resend (D-36).
 - Xác minh tài khoản Paddle (cá nhân/hộ kinh doanh Việt Nam, payout) — tài khoản đã có, bước "Verify your account" chưa làm (D-20, D-27).
 - Con số credit/giá sau khi đo chi phí AI (D-13).
